@@ -1,0 +1,38 @@
+# EduLite 05 -- model config
+# Manual: EL05User Manual260713.pdf
+# !! torque command scale ambiguity (+/-6 vs +/-5.5 Nm) lives in charlab/models.py
+#    -- resolve via T0/T1, then update models.py, not this file.
+
+hard_limits:            # supervisor ceilings -- test configs may only go LOWER
+  torque_nm: 2.2
+  torque_transient_nm: 5.0   # T5 steps only; <peak 6, stall table 5Nm=7s vs our ~0.2s
+  velocity_rad_s: 100.0  # 0.93 x no-load speed
+  motor_temp_c: 80.0
+  current_a: 3.0        # iq ceiling [A]
+
+psu:
+  voltage: 48.0
+  vbus_min: 45.0
+  vbus_max: 60.0
+
+# bench PSU current limit [A] to set per test (printed by run_test.py)
+psu_current_limit_a:
+  t0: 0.5
+  t1: 2.0
+  t1s: 3.0
+  t2: 1.0
+  t3: 2.0
+  t4: 1.0
+  t5: 3.0
+  t6: 3.0
+  t7: 3.0
+  t8: 2.0
+  t9: 3.0
+  t9c: 3.0
+  t14: 3.0
+
+# moderate bench servo gains (op mode). EL05 Kp field saturates at 500!
+kp: 40.0
+kd: 1.0
+repos_kp: 5.0
+repos_kd: 1.0

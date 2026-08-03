@@ -1,0 +1,34 @@
+# RobStride 06 -- model config
+# Manual: RS06User Manual260713.pdf
+
+hard_limits:
+  torque_nm: 15.0       # 1.36 x rated (raised from 13.0 to allow T14 PRBS without tripping)
+  torque_transient_nm: 36.0  # T5 steps only; let firmware limit at peak 36 (transient is <0.1s)
+  velocity_rad_s: 100.0  # 0.93 x no-load speed
+  motor_temp_c: 80.0
+  current_a: 14.0
+
+psu:
+  voltage: 48.0
+  vbus_min: 42.0
+  vbus_max: 60.0
+
+psu_current_limit_a:
+  t0: 0.5
+  t1: 5.0
+  t1s: 6.0
+  t2: 2.0
+  t3: 4.0
+  t4: 1.0
+  t5: 6.0
+  t6: 6.0
+  t7: 6.0
+  t8: 4.0
+  t9: 6.0
+  t9c: 6.0
+  t14: 6.0
+
+kp: 100.0
+kd: 2.0
+repos_kp: 10.0
+repos_kd: 2.0

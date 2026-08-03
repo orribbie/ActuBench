@@ -1,0 +1,29 @@
+# T9 -- reflected inertia (armature): torque pulses from rest (variant a)
+# Variant b (pendulum free decay, needs lever+mass): set variant: decay.
+description: inertia ID -- alternating tau_ff pulses, zero-gain op mode
+mech_config: A
+mech_note: free shaft (variant pulses); lever+mass raised (variant decay)
+# !! TWO sizing rules (both violated once, both cost a rerun):
+#    1. pulse must NOT rail into the velocity ceiling:
+#       pulse_tau * width / J_expected << 0.7 x no-load speed
+#       (EL05 2026-07-16: 0.36 Nm x 0.3 s saturated instantly).
+#    2. pulse must CLEAR breakaway with margin: pulse_tau >= 3 x tau_break (T2)
+#       (2026-07-17: EL05 0.2/0.163=1.2x and RS03 2.0/1.26=1.6x -> sticky
+#        pulses barely moved -> right-skewed J, IQR fail. RS06 3.5x was clean.)
+variant: pulses
+rate_hz: 500
+pulse_tau_nm: 0.5           # per-model below (el05 default: 3x its 0.163 breakaway)
+pulse_width_s: 0.10
+pulse_gap_s: 2.0
+pulse_count: 24
+duration_s: 30.0            # decay-variant logging window
+report_ms: 10
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 999
+  tau_max: 999
+  max_duration: 300
+per_model:
+  rs06: {pulse_tau_nm: 4.0, pulse_width_s: 0.30}
+  rs03: {pulse_tau_nm: 4.0, pulse_width_s: 0.10}   # 3.2x breakaway 1.26

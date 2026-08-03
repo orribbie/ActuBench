@@ -1,0 +1,20 @@
+# T1 -- static torque calibration (Kt), current staircase against lever/load cell
+# Operator: record the external torque reference per level into
+# runs/<run>/external_load.csv with columns: iq_a,tau_meas_nm,direction
+description: Kt calibration -- iq staircase vs lever+masses / load cell
+mech_config: B
+mech_note: horizontal-axis lever pressing on load cell (or lifting known mass to a stop)
+rate_hz: 100
+dwell_s: 5.0
+bipolar: true
+iq_levels_a: [0.5, 1.0, 1.5, 2.0, 2.6]     # default = EL05; per-model below
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 2.0
+  tau_max: 999    # clamped to model hard limit by the runner
+  max_duration: 1200
+estop_mode: damp
+per_model:
+  rs06: {iq_levels_a: [1.0, 2.0, 4.0, 6.0, 8.0, 10.0]}
+  rs03: {iq_levels_a: [1.0, 2.0, 4.0, 6.0, 8.0, 10.0, 13.0]}

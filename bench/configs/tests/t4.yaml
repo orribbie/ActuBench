@@ -1,0 +1,16 @@
+# T4 -- backdrive: motor DISABLED, operator/partner rotates the output, we log.
+# Run twice: once with damper: 0 (protection off) and once with damper: 1.
+# !! Use a battery or regen-tolerant PSU; watch VBUS in the console.
+description: backdrivability logging (motor disabled, active reporting on)
+mech_config: E
+mech_note: motor disabled -- rotate the output by hand/lever/partner
+rate_hz: 100
+duration_s: 120.0
+report_ms: 10
+damper: null            # null = leave as-is; 0/1 to set explicitly
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 999
+  tau_max: 999
+  max_duration: 300

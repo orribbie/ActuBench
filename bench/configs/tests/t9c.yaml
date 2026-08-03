@@ -1,0 +1,34 @@
+# T9C -- inertia by impulse-momentum in CURRENT mode (the 13.4 discriminator).
+#
+# Same impulse-momentum maths as T9, but the torque comes from iq_ref (float32
+# AMPS, no 16-bit scaling) instead of op-mode t_ff. Compare the resulting
+# J_cur against the ledger's t9 (op-mode) J and t14's J_servo:
+#
+#   J_cur ~ J_servo    -> op-mode t_ff attenuated => t_max in models.py is WRONG
+#                         => J_true = J_servo, and T9's J was overestimated.
+#   J_cur ~ J_t9       -> op-mode torque is fine => the kp scale is off instead
+#                         => J_true = J_t9, actual kp = (J_t9/J_servo) x commanded.
+#   J_cur ~ J_t9/0.35  -> the current loop itself under-delivers => T2/T3 torque
+#                         values are overstated by the same factor too.
+#
+# Pulse sizing follows the T9 rules: >=3x breakaway, and short enough that the
+# peak speed stays well under the supervisor trip (alpha*pulse_width).
+description: inertia via current-mode impulse (resolves the torque-scale ambiguity)
+mech_config: A
+mech_note: free shaft; short alternating pulses, peak speed <10 rad/s
+rate_hz: 500
+pulse_iq_a: 0.55          # per-model below
+pulse_width_s: 0.15
+pulse_gap_s: 2.0
+pulse_count: 24
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 999
+  tau_max: 999
+  max_duration: 300
+per_model:
+  # iq chosen so iq*Kt_nom ~ 3x that model's measured breakaway torque
+  el05: {pulse_iq_a: 0.55}   # 0.52 Nm vs breakaway 0.163
+  rs06: {pulse_iq_a: 1.40}   # 1.53 Nm vs breakaway 0.428
+  rs03: {pulse_iq_a: 1.70}   # 4.01 Nm vs breakaway 1.26

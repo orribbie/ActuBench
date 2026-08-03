@@ -1,0 +1,38 @@
+# T1S -- torque-COMMAND-SCALE probe (free shaft, internal sensors only).
+#
+# WHY: T14 says J_servo = kp/wn^2, T9 says J_a = impulse/dv, and they disagree
+# by 0.92/0.61/0.52 (EL05/RS06/RS03). Either the u16 t_ff scale is wrong (T9
+# overestimates J) or the u16 kp scale is wrong (T14 underestimates J). This
+# test decides, because `iqf` is a float32 register in AMPS and is therefore
+# immune to the 16-bit command scaling. See actuator_characteristics.md 13.4.
+#
+# READING THE RESULT (phase B):
+#   R ~ 1.0  -> torque command arrives intact  -> t_max OK -> kp-scale hypothesis
+#   R ~ 0.6  -> firmware got only 0.6x         -> t_max WRONG -> J_true = J_servo
+# Phase A (current mode, float32 iq_ref) is the control: iqf must track iq_ref
+# ~1:1 or the probe is meaningless.
+#
+# NOTE: with kp=kd=0 the commanded torque maps straight to iq, so the result
+# does not depend on shaft motion or friction -- short pulses are enough.
+description: torque-command-scale probe via float32 iqf (resolves the 13.4 ambiguity)
+mech_config: A
+mech_note: free shaft; it WILL spin up briefly during each pulse -- keep clear
+rate_hz: 200          # ~1.5 ms per cmd+read, so 200 Hz is achievable
+tail_frac: 0.4        # fraction of each burst used for the SETTLED median
+pulse_s: 0.25
+gap_s: 1.5
+iq_frac_levels: [0.10, 0.20, 0.30]     # x rated phase current (phase A control)
+tau_frac_levels: [0.03, 0.06, 0.10]    # x assumed t_max        (phase B probe)
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 999
+  tau_max: 999
+  max_duration: 400
+per_model:
+  # Peak speed during a pulse is alpha*pulse_s with alpha = tau_actual/J_true --
+  # which is INVARIANT to the scale hypothesis (both scale together), so it is
+  # predictable: RS03 reaches ~10 rad/s at the top level in 0.20 s, safely under
+  # its 19 rad/s supervisor trip (0.30 s would reach ~15 and risk nuisance trips).
+  el05: {tau_frac_levels: [0.05, 0.10, 0.15], pulse_s: 0.15}
+  rs03: {tau_frac_levels: [0.03, 0.06, 0.10], pulse_s: 0.20}

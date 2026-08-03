@@ -1,0 +1,19 @@
+# T6 -- position FRF: log chirp + multisine at bench gains
+description: closed-loop frequency response (bandwidth, phase lag, delay)
+mech_config: A
+mech_note: free shaft; repeat once on config B (lever) for the loaded FRF
+rate_hz: 500
+center_rad: 0.0
+amp_rad: 0.05
+f0_hz: 0.1
+f1_hz: 40.0
+chirp_duration_s: 60.0
+multisine_hz: [0.2, 0.5, 1.0, 2.0, 3.0, 5.0, 8.0, 12.0, 20.0, 30.0]
+multisine_duration_s: 60.0
+repeats: 3
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 999
+  tau_max: 999
+  max_duration: 900

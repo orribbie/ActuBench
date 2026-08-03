@@ -1,0 +1,22 @@
+# T5 -- position step responses (small + large), op mode at bench gains
+description: step train +/- {amplitudes} at gain_scales x (kp, kd)
+mech_config: A
+mech_note: free shaft; repeat key amplitudes on config B (lever) afterwards
+# step responses saturate the servo by design -> allow the (short, stall-table-safe)
+# transient torque ceiling instead of the continuous one. See run_test.build_supervisor.
+transient_torque: true
+rate_hz: 500
+center_rad: 0.0
+amplitudes_rad: [0.01, 0.05, 0.2, 0.5, 1.0]
+dwell_s: 2.0
+repeats: 5
+gain_scales: [0.5, 1.0]
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 999
+  tau_max: 999
+  max_duration: 1200
+per_model:
+  rs03:
+    amplitudes_rad: [0.01, 0.05, 0.2, 0.5]

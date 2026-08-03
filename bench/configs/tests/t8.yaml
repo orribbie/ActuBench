@@ -1,0 +1,37 @@
+# T8 -- current/torque loop: LOCKED ROTOR bursts + free-shaft cogging pass
+# !! CLAMP THE OUTPUT before starting (locked_rotor: true). Locked rotor = max
+#    heating: the step levels/durations are far inside the vendor stall table.
+# NO-LOAD CAMPAIGN: set locked_rotor: false -> skips the bursts and runs ONLY
+#    the free-shaft cogging pass (no clamp needed).
+description: current-loop step + chirp (locked rotor), then slow-rotation cogging
+mech_config: C
+mech_note: output rigidly clamped (locked_rotor true) / free shaft (false)
+locked_rotor: false          # no-load campaign default; set true when a clamp exists
+rate_hz: 200
+iq_step_levels_a: [0.3, 0.5, 0.8]      # default = EL05; per-model below
+step_hold_s: 1.5
+cool_gap_s: 5.0
+chirp_amp_a: 0.5
+chirp_f0_hz: 1.0
+chirp_f1_hz: 200.0
+chirp_duration_s: 10.0
+cogging_pass: true
+cogging_speed_rad_s: 0.05
+cogging_duration_s: 150.0
+cogging_limit_cur_a: 1.0
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 0.5          # locked rotor: any real motion means the clamp slipped
+  tau_max: 999
+  temp_max: 70.0
+  max_duration: 600
+per_model:
+  rs06:
+    iq_step_levels_a: [1.5, 3.0, 4.0]
+    chirp_amp_a: 3.0
+    cogging_limit_cur_a: 2.0
+  rs03:
+    iq_step_levels_a: [1.5, 3.0, 4.0]
+    chirp_amp_a: 2.5
+    cogging_limit_cur_a: 3.0

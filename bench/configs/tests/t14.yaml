@@ -1,0 +1,23 @@
+# T14 -- broadband servo ID: PRBS + multisine on the position reference.
+# Free shaft, internal telemetry only. This is the dataset for the
+# second-order+delay servo fit (sim parity) and the replay-validation set.
+description: PRBS (2 clock rates) + multisine at bench gains, op mode
+mech_config: A
+mech_note: free shaft; shaft jitters around center -- normal
+rate_hz: 500
+center_rad: 0.0
+amp_rad: 0.1
+prbs_clock_hz_list: [50.0, 100.0]   # 50 Hz = policy rate; 100 Hz for extra bandwidth
+prbs_duration_s: 120.0
+multisine_hz: [0.2, 0.5, 1.0, 2.0, 3.0, 5.0, 8.0, 12.0, 20.0, 30.0]
+multisine_duration_s: 120.0
+seed: 2
+limit_cur_a: 6.0           # motor internal current limiter (A) -- overridden per model below
+per_model:
+  rs06: {limit_cur_a: 12.0}  # RS06 uses software PD; allow higher current for stiff motor
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 999
+  tau_max: 999
+  max_duration: 900

@@ -1,0 +1,26 @@
+# T7 -- velocity tracking: steps + sines at two accel-limiter settings
+description: velocity-mode steps and sines; accel cap and spd_filt lag
+mech_config: A
+mech_note: free shaft; continuous rotation
+# !! REGENERATION: decelerating a big rotor pumps the DC bus. RS06 tripped
+#    VBUS 55.4 V (limit 52, firmware OV fault 60) on 2026-07-20 during the
+#    acc200 step phase -- KE = 0.5*J*w^2 = 8.8 J at 0.5*vmax dumped in ~0.2 s.
+#    Mitigation for the high-inertia models: gentler second accel setting and
+#    lower top step speed. Do NOT raise vbus_max instead -- the energy is real.
+rate_hz: 200
+acc_rad_list: [20.0, 200.0]
+step_frac_vmax: [0.1, 0.3, 0.5]
+dwell_s: 4.0
+sine_hz: [0.2, 0.5, 1.0, 2.0, 5.0, 10.0]
+sine_amp_frac_vmax: 0.2
+sine_cycles: 5
+limit_cur_a: 2.0
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 999
+  tau_max: 999
+  max_duration: 900
+per_model:
+  rs06: {limit_cur_a: 6.0, acc_rad_list: [20.0, 60.0], step_frac_vmax: [0.1, 0.2, 0.3]}
+  rs03: {limit_cur_a: 8.0, acc_rad_list: [20.0, 60.0], step_frac_vmax: [0.1, 0.2, 0.3]}

@@ -1,0 +1,36 @@
+# RobStride 03 -- model config
+# Manual: RS03User Manual260713.pdf
+# !! Kt inconsistency in the manual (2.36 claimed vs 2.18 implied) -- T1 resolves;
+#    nominal lives in charlab/models.py.
+
+hard_limits:
+  torque_nm: 24.0
+  torque_transient_nm: 40.0  # T5 steps only; <peak 60, stall table 40Nm=9s vs our ~0.1s
+  velocity_rad_s: 22.0  # raised from 19.0; large steps hit ~21 rad/s no-load speed
+  motor_temp_c: 80.0
+  current_a: 13.0
+
+psu:
+  voltage: 48.0
+  vbus_min: 45.0
+  vbus_max: 60.0
+
+psu_current_limit_a:
+  t0: 0.5
+  t1: 6.0
+  t1s: 8.0
+  t2: 2.0
+  t3: 5.0
+  t4: 1.0
+  t5: 8.0
+  t6: 8.0
+  t7: 8.0
+  t8: 5.0
+  t9: 8.0
+  t9c: 8.0
+  t14: 8.0
+
+kp: 150.0
+kd: 4.0
+repos_kp: 80.0
+repos_kd: 3.0

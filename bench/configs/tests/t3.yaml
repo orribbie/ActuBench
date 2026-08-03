@@ -1,0 +1,22 @@
+# T3 -- constant-velocity friction sweep (Coulomb + viscous + Stribeck)
+description: velocity-mode dwell ladder, both directions, randomized order
+mech_config: A
+mech_note: free shaft; shaft rotates continuously -- keep clear
+rate_hz: 100
+dwell_s: 10.0
+discard_s: 2.0              # used by analysis, not the runner
+speeds_frac_vmax: [0.02, 0.05, 0.10, 0.20, 0.35, 0.50, 0.70, 0.85]
+randomize_order: true
+seed: 0
+repeats: 1                  # run the CLI 3x for repeats (each run = one ladder)
+limit_cur_a: 2.0
+acc_rad: 20.0
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 999              # clamped to model hard limit
+  tau_max: 999
+  max_duration: 600
+per_model:
+  rs06: {limit_cur_a: 6.0}
+  rs03: {limit_cur_a: 8.0}

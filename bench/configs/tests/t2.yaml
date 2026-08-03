@@ -1,0 +1,20 @@
+# T2 -- breakaway / stiction: slow current ramp until motion, 8 poses x both dirs
+description: stiction/breakaway torque via slow iq ramp
+mech_config: A
+mech_note: free shaft (actuator-only stiction); optionally repeat on config B
+rate_hz: 200
+poses_rad: [-2.4, -1.6, -0.8, 0.0, 0.8, 1.6, 2.4, 3.2]
+ramp_nm_per_s: 0.009        # ~0.005 x rated torque per second (per-model below)
+ramp_cap_a: 1.0             # abort ramp at this iq
+# motion detector: position displacement (robust to velocity noise -- the old
+# vel_thresh detector false-triggered on RS06 whose idle vel noise ~0.06 rad/s)
+pos_thresh_rad: 0.02
+safety:
+  pos_min: -100.0
+  pos_max: 100.0
+  vel_max: 3.0
+  tau_max: 999
+  max_duration: 2400
+per_model:
+  rs06: {ramp_nm_per_s: 0.055, ramp_cap_a: 4.0}
+  rs03: {ramp_nm_per_s: 0.100, ramp_cap_a: 5.0}
