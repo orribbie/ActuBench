@@ -26,6 +26,11 @@ class RobstrideMotor:
         self.last_feedback_t = None        # bus timestamp of that frame
         self.fault_frames = []             # (t, fault_u32, warn_u32)
         self.unmatched = 0
+        # TX back-pressure bookkeeping. ENOBUFS on a SocketCAN write means the
+        # 32-frame txqueuelen on this gs_usb adapter is full, NOT that anything
+        # is broken -- 5 of 23 logged transport aborts were exactly this.
+        self.tx_enobufs_retried = 0
+        self.tx_enobufs_dropped = 0
 
     # ---------------- low level ----------------
 
@@ -183,8 +188,41 @@ class RobstrideMotor:
         """
         frame = P.frame_op(self.motor_id, self.sc, pos, vel, kp, kd, tau_ff)
         t_tx = time.monotonic()
-        self.bus.send(frame)
+        self.send_backpressured(frame)
         return t_tx
+
+    # Retries are deliberately few and the wait deliberately short: 14 motors
+    # share a 20 ms tick, so the worst case here is 14 * 2 * 150 us = 4.2 ms,
+    # and in practice only the motor that hit the full queue pays anything.
+    TX_RETRIES = 2
+    TX_RETRY_WAIT_S = 150e-6
+
+    def send_backpressured(self, frame) -> bool:
+        """Send one frame, tolerating a full TX queue. True if it went out.
+
+        ENOBUFS (errno 105) means the kernel's txqueuelen is momentarily full.
+        The queue drains at the bus rate -- 32 frames of ~130 bits at 1 Mbit/s
+        is ~4 ms -- so a couple of short retries clears it. If it still will not
+        go, the frame is DROPPED and counted rather than raising: at 50 Hz the
+        motor simply holds its previous setpoint for one more tick, which is a
+        far smaller disturbance than aborting the run and damping the robot
+        down mid-stance. Any other CAN error is re-raised untouched.
+        """
+        for attempt in range(self.TX_RETRIES + 1):
+            try:
+                self.bus.send(frame)
+                return True
+            except Exception as exc:                      # noqa: BLE001
+                enobufs = (getattr(exc, "error_code", None) == 105
+                           or "No buffer space" in str(exc))
+                if not enobufs:
+                    raise
+                if attempt == self.TX_RETRIES:
+                    self.tx_enobufs_dropped += 1
+                    return False
+                self.tx_enobufs_retried += 1
+                time.sleep(self.TX_RETRY_WAIT_S)
+        return False
 
     def current_command(self, iq: float):
         return self.write_param("iq_ref", float(iq))
