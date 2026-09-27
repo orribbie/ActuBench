@@ -1,0 +1,127 @@
+{
+ "format": "actubench-params-v1",
+ "motor": "rs03",
+ "variant": "A5",
+ "variant_doc": "A3 + command hold (the drive holds each 4 ms command until the next). Released RS03 model",
+ "flags": {
+  "zero": "mount",
+  "scale": "session_fixed",
+  "length": false,
+  "stribeck": true,
+  "load": true,
+  "load_static": false,
+  "alpha_free": false,
+  "delay_free": true,
+  "substeps": 2,
+  "off_scale": false,
+  "zoh": true
+ },
+ "tau_fw_max": 60.0,
+ "values": {
+  "armature": 0.073581453718607,
+  "delay": 0.0007233222147991869,
+  "Fc": 0.3463783897580893,
+  "b": 2.5386030518728593e-06,
+  "dFs": 0.2762129946867439,
+  "vs": 0.14440205396703695,
+  "alpha": 2.0,
+  "k_g": 4.249968163942924e-06,
+  "k_r": 0.017861796222780304,
+  "k_m": 1.535669532335261e-05,
+  "c_ls": 0.0,
+  "foff": 1.0,
+  "delta[2026-09-08_L100_a21.2g]": -0.06385892916126701,
+  "r[2026-09-08]": 1.17096018735363
+ },
+ "derived": {
+  "Fs": 0.6225913844448332,
+  "K[2026-09-08]": 0.854
+ },
+ "free": [
+  "armature",
+  "delay",
+  "Fc",
+  "b",
+  "dFs",
+  "vs",
+  "k_g",
+  "k_r",
+  "k_m",
+  "delta[2026-09-08_L100_a21.2g]"
+ ],
+ "bounds": {
+  "armature": [
+   0.03,
+   0.2
+  ],
+  "delay": [
+   0.0,
+   0.02
+  ],
+  "Fc": [
+   0.0,
+   1.5
+  ],
+  "b": [
+   0.0,
+   1.0
+  ],
+  "dFs": [
+   0.0,
+   1.5
+  ],
+  "vs": [
+   0.002,
+   0.5
+  ],
+  "alpha": [
+   0.5,
+   10.0
+  ],
+  "k_g": [
+   0.0,
+   0.3
+  ],
+  "k_r": [
+   0.0,
+   0.05
+  ],
+  "k_m": [
+   0.0,
+   0.2
+  ],
+  "c_ls": [
+   0.0,
+   3.0
+  ],
+  "foff": [
+   0.2,
+   3.0
+  ],
+  "delta[2026-09-08_L100_a21.2g]": [
+   -0.35,
+   0.35
+  ],
+  "r[2026-09-08]": [
+   0.8,
+   1.6
+  ]
+ },
+ "r_tie": {},
+ "length_mounts": [],
+ "mounts": [
+  "2026-09-08_L100_a21.2g"
+ ],
+ "sessions": [
+  "2026-09-08"
+ ],
+ "fit": {
+  "holdout": "config:0@0.1",
+  "seed": 0,
+  "popsize": 20,
+  "generations": 373,
+  "best_train_objective": 0.50756939432024,
+  "n_train": 97,
+  "n_test": 20
+ }
+}

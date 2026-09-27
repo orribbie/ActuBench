@@ -1,0 +1,118 @@
+{
+ "format": "actubench-params-v1",
+ "motor": "rs03",
+ "variant": "A0",
+ "variant_doc": "BAM kdf_m1 equivalent: kd-scaled law, Coulomb+viscous, one global zero, fixed global scale",
+ "flags": {
+  "zero": "global",
+  "scale": "global_fixed",
+  "length": false,
+  "stribeck": false,
+  "load": false,
+  "load_static": false,
+  "alpha_free": false,
+  "delay_free": true,
+  "substeps": 1,
+  "off_scale": false,
+  "zoh": false
+ },
+ "tau_fw_max": 60.0,
+ "values": {
+  "armature": 0.08196725791066335,
+  "delay": 0.0010082279627335444,
+  "Fc": 0.4970789411145339,
+  "b": 3.848929987720606e-14,
+  "dFs": 0.0,
+  "vs": 1.0,
+  "alpha": 2.0,
+  "k_g": 0.0,
+  "k_r": 0.0,
+  "k_m": 0.0,
+  "c_ls": 0.0,
+  "delta": -0.03801225925780821,
+  "r": 1.17096018735363,
+  "foff": 1.0
+ },
+ "derived": {
+  "Fs": 0.4970789411145339,
+  "K": 0.854
+ },
+ "free": [
+  "armature",
+  "delay",
+  "Fc",
+  "b",
+  "delta"
+ ],
+ "bounds": {
+  "armature": [
+   0.03,
+   0.2
+  ],
+  "delay": [
+   0.0,
+   0.02
+  ],
+  "Fc": [
+   0.0,
+   1.5
+  ],
+  "b": [
+   0.0,
+   1.0
+  ],
+  "dFs": [
+   0.0,
+   1.5
+  ],
+  "vs": [
+   0.002,
+   0.5
+  ],
+  "alpha": [
+   0.5,
+   10.0
+  ],
+  "k_g": [
+   0.0,
+   0.3
+  ],
+  "k_r": [
+   0.0,
+   0.05
+  ],
+  "k_m": [
+   0.0,
+   0.2
+  ],
+  "c_ls": [
+   0.0,
+   3.0
+  ],
+  "delta": [
+   -0.35,
+   0.35
+  ],
+  "r": [
+   0.8,
+   1.6
+  ]
+ },
+ "r_tie": {},
+ "length_mounts": [],
+ "mounts": [
+  "2026-09-08_L100_a21.2g"
+ ],
+ "sessions": [
+  "2026-09-08"
+ ],
+ "fit": {
+  "holdout": "config:2.29@0.1",
+  "seed": 0,
+  "popsize": 20,
+  "generations": 161,
+  "best_train_objective": 0.38290706682997033,
+  "n_train": 93,
+  "n_test": 24
+ }
+}
