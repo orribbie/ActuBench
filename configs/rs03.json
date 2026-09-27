@@ -1,0 +1,66 @@
+{
+  "motor": "rs03",
+  "comment": "Robstride RS03 pendulum bench. Keys starting with 'comment' are ignored. See docs/adding-data.md.",
+  "data_dir": "data/rs03",
+  "dt": 0.004,
+  "tau_fw_max": 60.0,
+  "armature_nominal": 0.1207,
+  "deploy_kp": 100.0,
+  "stuck_threshold_deg": 10.0,
+
+  "sessions": {
+    "2026-09-08": {
+      "K": 0.854,
+      "K_std": 0.009,
+      "comment": "Night of 09-07 through 09-08, old 40 g arm (arm_mass 0.0212, L 0.100). K = reported/true gravity torque (quasi-static sweeps)."
+    }
+  },
+  "date_alias": {
+    "2026-09-07": "2026-09-08"
+  },
+  "comment_date_alias": "The 09-07 23:xx logs and the 09-08 logs are one uninterrupted session on one mounting.",
+  "mount_names": {},
+  "file_overrides": {},
+  "exclude": {},
+
+  "bifurcation": {
+    "2026-09-08_000136": "fell"
+  },
+  "comment_bifurcation": "Drops whose release gravity sits right at breakaway. Excluded from the MAE objective by default, scored as stuck/fell classification.",
+
+  "a0_scale_session": "2026-09-08",
+  "length_scale_mounts": [],
+  "default_holdout": "config:0.927@0.1",
+
+  "bounds": {
+    "armature": [0.03, 0.20],
+    "delay":    [0.0, 0.02],
+    "Fc":       [0.0, 1.5],
+    "dFs":      [0.0, 1.5],
+    "vs":       [0.002, 0.5],
+    "alpha":    [0.5, 10.0],
+    "b":        [0.0, 1.0],
+    "k_g":      [0.0, 0.3],
+    "k_r":      [0.0, 0.05],
+    "k_m":      [0.0, 0.2],
+    "c_ls":     [0.0, 3.0],
+    "delta":    [-0.35, 0.35],
+    "r":        [0.8, 1.6],
+    "s":        [0.8, 1.2]
+  },
+  "init": {
+    "armature": 0.085,
+    "delay": 0.001,
+    "Fc": 0.4,
+    "dFs": 0.1,
+    "vs": 0.05,
+    "alpha": 2.0,
+    "b": 0.05,
+    "k_g": 0.01,
+    "k_r": 0.002,
+    "k_m": 0.01,
+    "c_ls": 0.0,
+    "delta": -0.15,
+    "s": 1.0
+  }
+}

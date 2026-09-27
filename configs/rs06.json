@@ -1,0 +1,74 @@
+{
+  "motor": "rs06",
+  "comment": "Robstride RS06 pendulum bench. Keys starting with 'comment' are ignored. See docs/adding-data.md.",
+  "data_dir": "data/rs06",
+  "dt": 0.004,
+  "tau_fw_max": 36.0,
+  "armature_nominal": 0.0282,
+  "deploy_kp": 100.0,
+  "stuck_threshold_deg": 10.0,
+
+  "sessions": {
+    "2026-09-08": {
+      "K": 0.803,
+      "comment": "Old arm L100 (arm_mass 0.0282), masses 0/0.247/0.474/0.927. K measured that day. OPEN: torque scale vs ~92 mm real tip radius (variant A4L)."
+    },
+    "2026-09-24": {
+      "K": 0.869,
+      "comment": "New arms: L100 (arm_mass 0.0184) and L200 (arm_mass 0.0328), each its own mounting. K = slope of one line across 4.9x load and both lengths."
+    }
+  },
+  "date_alias": {},
+  "mount_names": {},
+  "file_overrides": {},
+  "exclude": {},
+
+  "bifurcation": {
+    "2026-09-08_192252": "stuck",
+    "2026-09-08_192744": "fell",
+    "2026-09-08_192838": "fell",
+    "2026-09-08_192932": "fell",
+    "2026-09-08_193026": "stuck",
+    "2026-09-08_193121": "stuck",
+    "2026-09-08_210515": "stuck",
+    "2026-09-08_210548": "stuck"
+  },
+  "comment_bifurcation": "0.474 kg kp40 stuck while neighbours fell; 0.247 kg drops split fell/stuck. Excluded from the MAE objective by default.",
+
+  "a0_scale_session": "2026-09-24",
+  "length_scale_mounts": ["2026-09-08_L100_a28.2g"],
+  "comment_length_scale_mounts": "A4L: these mountings get a free tip-radius scale s and their session's torque scale is tied to a0_scale_session.",
+  "default_holdout": "config:1.143@0.2,0.474@0.1",
+
+  "bounds": {
+    "armature": [0.008, 0.06],
+    "delay":    [0.0, 0.02],
+    "Fc":       [0.0, 1.0],
+    "dFs":      [0.0, 1.0],
+    "vs":       [0.002, 0.5],
+    "alpha":    [0.5, 10.0],
+    "b":        [0.0, 0.5],
+    "k_g":      [0.0, 0.3],
+    "k_r":      [0.0, 0.05],
+    "k_m":      [0.0, 0.2],
+    "c_ls":     [0.0, 3.0],
+    "delta":    [-0.35, 0.35],
+    "r":        [0.8, 1.6],
+    "s":        [0.8, 1.2]
+  },
+  "init": {
+    "armature": 0.019,
+    "delay": 0.001,
+    "Fc": 0.2,
+    "dFs": 0.1,
+    "vs": 0.05,
+    "alpha": 2.0,
+    "b": 0.02,
+    "k_g": 0.01,
+    "k_r": 0.002,
+    "k_m": 0.01,
+    "c_ls": 0.0,
+    "delta": -0.07,
+    "s": 1.0
+  }
+}
