@@ -1,0 +1,258 @@
+{
+ "heldout": {
+  "rs03 A0 kp25": {
+   "error_deg": 0.5402,
+   "driven_deg": 0.2358,
+   "drops_deg": 1.4536,
+   "seed_min": 0.5402,
+   "seed_max": 0.5402,
+   "seeds": 2
+  },
+  "rs03 A0 load0": {
+   "error_deg": 0.4592,
+   "driven_deg": 0.4168,
+   "drops_deg": 0.5863,
+   "seed_min": 0.4592,
+   "seed_max": 0.4592,
+   "seeds": 2
+  },
+  "rs03 A0 load0.247": {
+   "error_deg": 0.3176,
+   "driven_deg": 0.2988,
+   "drops_deg": 0.3631,
+   "seed_min": 0.3176,
+   "seed_max": 0.3176,
+   "seeds": 2
+  },
+  "rs03 A0 load0.474": {
+   "error_deg": 2.9555,
+   "driven_deg": 0.3383,
+   "drops_deg": 9.6855,
+   "seed_min": 2.9555,
+   "seed_max": 2.9555,
+   "seeds": 2
+  },
+  "rs03 A0 load0.927": {
+   "error_deg": 2.2251,
+   "driven_deg": 0.3953,
+   "drops_deg": 6.669,
+   "seed_min": 2.2251,
+   "seed_max": 2.2251,
+   "seeds": 2
+  },
+  "rs03 A0 load2.29": {
+   "error_deg": 2.9186,
+   "driven_deg": 0.7746,
+   "drops_deg": 8.1252,
+   "seed_min": 2.9186,
+   "seed_max": 2.9186,
+   "seeds": 2
+  },
+  "rs03 A2 load0": {
+   "error_deg": 0.4413,
+   "driven_deg": 0.4292,
+   "drops_deg": 0.4776,
+   "seed_min": 0.4408,
+   "seed_max": 0.4418,
+   "seeds": 2
+  },
+  "rs03 A2 load0.247": {
+   "error_deg": 0.3294,
+   "driven_deg": 0.3506,
+   "drops_deg": 0.2781,
+   "seed_min": 0.3294,
+   "seed_max": 0.3295,
+   "seeds": 2
+  },
+  "rs03 A2 load0.474": {
+   "error_deg": 0.3469,
+   "driven_deg": 0.3316,
+   "drops_deg": 0.3862,
+   "seed_min": 0.3467,
+   "seed_max": 0.3471,
+   "seeds": 2
+  },
+  "rs03 A2 load0.927": {
+   "error_deg": 1.3389,
+   "driven_deg": 0.3563,
+   "drops_deg": 3.7254,
+   "seed_min": 1.3389,
+   "seed_max": 1.339,
+   "seeds": 2
+  },
+  "rs03 A2 load2.29": {
+   "error_deg": 3.1035,
+   "driven_deg": 0.8181,
+   "drops_deg": 8.6536,
+   "seed_min": 3.1034,
+   "seed_max": 3.1035,
+   "seeds": 2
+  },
+  "rs03 A3 load0": {
+   "error_deg": 0.3359,
+   "driven_deg": 0.3466,
+   "drops_deg": 0.3039,
+   "seed_min": 0.3339,
+   "seed_max": 0.3379,
+   "seeds": 2
+  },
+  "rs03 A3 load0.247": {
+   "error_deg": 0.2355,
+   "driven_deg": 0.2258,
+   "drops_deg": 0.2592,
+   "seed_min": 0.2352,
+   "seed_max": 0.2359,
+   "seeds": 2
+  },
+  "rs03 A3 load0.474": {
+   "error_deg": 0.2644,
+   "driven_deg": 0.2243,
+   "drops_deg": 0.3677,
+   "seed_min": 0.2633,
+   "seed_max": 0.2656,
+   "seeds": 2
+  },
+  "rs03 A3 load0.927": {
+   "error_deg": 1.0339,
+   "driven_deg": 0.3677,
+   "drops_deg": 2.652,
+   "seed_min": 1.0217,
+   "seed_max": 1.0462,
+   "seeds": 2
+  },
+  "rs03 A3 load2.29": {
+   "error_deg": 1.6321,
+   "driven_deg": 0.6706,
+   "drops_deg": 3.9671,
+   "seed_min": 1.6089,
+   "seed_max": 1.6552,
+   "seeds": 2
+  },
+  "rs03 A5 kp25": {
+   "error_deg": 0.3564,
+   "driven_deg": 0.2435,
+   "drops_deg": 0.6954,
+   "seed_min": 0.3556,
+   "seed_max": 0.3569,
+   "seeds": 3
+  },
+  "rs03 A5 load0": {
+   "error_deg": 0.3201,
+   "driven_deg": 0.3251,
+   "drops_deg": 0.3052,
+   "seed_min": 0.3192,
+   "seed_max": 0.3211,
+   "seeds": 2
+  },
+  "rs03 A5 load0.247": {
+   "error_deg": 0.2408,
+   "driven_deg": 0.2312,
+   "drops_deg": 0.2642,
+   "seed_min": 0.2395,
+   "seed_max": 0.2421,
+   "seeds": 2
+  },
+  "rs03 A5 load0.474": {
+   "error_deg": 0.2778,
+   "driven_deg": 0.2452,
+   "drops_deg": 0.3616,
+   "seed_min": 0.2771,
+   "seed_max": 0.2785,
+   "seeds": 2
+  },
+  "rs03 A5 load0.927": {
+   "error_deg": 0.7461,
+   "driven_deg": 0.3939,
+   "drops_deg": 1.6012,
+   "seed_min": 0.7429,
+   "seed_max": 0.7497,
+   "seeds": 3
+  },
+  "rs03 A5 load2.29": {
+   "error_deg": 1.5138,
+   "driven_deg": 0.7552,
+   "drops_deg": 3.3561,
+   "seed_min": 1.5133,
+   "seed_max": 1.5143,
+   "seeds": 2
+  },
+  "rs06 A0 arm200mm": {
+   "error_deg": 1.4253,
+   "driven_deg": 0.558,
+   "drops_deg": 3.0578,
+   "seed_min": 1.4253,
+   "seed_max": 1.4253,
+   "seeds": 2
+  },
+  "rs06 A0 load0.927_arm200mm": {
+   "error_deg": 1.1697,
+   "driven_deg": 0.5288,
+   "drops_deg": 2.4515,
+   "seed_min": 1.1697,
+   "seed_max": 1.1697,
+   "seeds": 2
+  },
+  "rs06 A1 arm200mm": {
+   "error_deg": 1.3673,
+   "driven_deg": 0.5545,
+   "drops_deg": 2.8972,
+   "seed_min": 1.3668,
+   "seed_max": 1.3679,
+   "seeds": 2
+  },
+  "rs06 A3 arm200mm": {
+   "error_deg": 1.4144,
+   "driven_deg": 0.494,
+   "drops_deg": 3.1471,
+   "seed_min": 1.399,
+   "seed_max": 1.4298,
+   "seeds": 2
+  },
+  "rs06 A4L arm200mm": {
+   "error_deg": 1.1582,
+   "driven_deg": 0.3154,
+   "drops_deg": 2.7446,
+   "seed_min": 1.146,
+   "seed_max": 1.1704,
+   "seeds": 2
+  },
+  "rs06 A6 arm200mm": {
+   "error_deg": 0.7907,
+   "driven_deg": 0.3393,
+   "drops_deg": 1.6405,
+   "seed_min": 0.7878,
+   "seed_max": 0.7927,
+   "seeds": 3
+  },
+  "rs06 A6 load0.927_arm200mm": {
+   "error_deg": 0.9439,
+   "driven_deg": 0.3223,
+   "drops_deg": 2.1872,
+   "seed_min": 0.9437,
+   "seed_max": 0.9444,
+   "seeds": 3
+  }
+ },
+ "rs03_each_load_mean": {
+  "A0": 1.7752,
+  "A2": 1.112,
+  "A3": 0.7004,
+  "A5": 0.6197
+ },
+ "rs03_all_data": {
+  "logs": 117,
+  "left_out": 1,
+  "error_deg": 0.4744,
+  "median_deg": 0.2908,
+  "driven_deg": 0.3865,
+  "drops_deg": 0.6981
+ },
+ "rs06_all_data": {
+  "logs": 164,
+  "left_out": 8,
+  "error_deg": 0.9247,
+  "median_deg": 0.4881,
+  "driven_deg": 0.4707,
+  "drops_deg": 2.055
+ }
+}

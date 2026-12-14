@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actubench"
+version = "0.1.0"
+description = "Simulation-ready models of quasi-direct-drive robot motors, identified on a pendulum bench"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Neer Patel" }]
+keywords = ["robotics", "actuator", "system-identification", "friction", "sim2real", "quasi-direct-drive", "robstride"]
+dependencies = ["numpy>=1.24", "cmaes>=0.10"]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.7", "pillow"]
+bench = ["python-can>=4.2", "pyserial>=3.5", "pyyaml", "scipy", "matplotlib>=3.7"]
+
+[project.urls]
+Repository = "https://github.com/orribbie/ActuBench"
+
+[tool.setuptools]
+packages = ["actubench"]

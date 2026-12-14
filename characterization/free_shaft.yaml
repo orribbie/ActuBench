@@ -1,0 +1,26 @@
+# Free-shaft (no-load) characterization, July 2026. One unit per model.
+# Torques use the datasheet torque constant (the drive's own units). runs = number of averaged runs.
+el05:
+  breakaway_nm:      {value: 0.1675, std: 0.0024, runs: 3}
+  coulomb_nm:        {value: 0.0379, std: 0.0006, runs: 3}
+  viscous_nm_s_rad:  {value: 0.00139, std: 0.00008, runs: 3}
+  inertia_kgm2:      {value: 0.00859, runs: 1}
+  servo_model:       {natural_freq_hz: 11.34, damping_ratio: 0.834, delay_ms: 1.50, validation_nrmse: 0.060, runs: 1}
+rs06:
+  breakaway_nm:      {value: 0.4282, std: 0.0052, runs: 2}
+  coulomb_nm:        {value: 0.1321, std: 0.0042, runs: 2}
+  viscous_nm_s_rad:  {value: 0.00750, std: 0.00035, runs: 2}
+  inertia_kgm2:      {value: 0.02821, std: 0.00003, runs: 3}
+  bandwidth_3db_hz:  {value: 12.99, std: 0.06, runs: 9}
+  servo_model:       {natural_freq_hz: 12.12, damping_ratio: 0.751, delay_ms: 1.35, validation_nrmse: 0.040, runs: 3, kp: 100, kd: 2}
+  speed_noise_rad_s: 0.064
+  position_resolution_rad: 0.0003835
+rs03:
+  breakaway_nm:      {value: 1.262, std: 0.080, runs: 2}
+  coulomb_nm:        {value: 0.2629, std: 0.0014, runs: 2}
+  viscous_nm_s_rad:  {value: 0.0253, std: 0.0012, runs: 2}
+  inertia_kgm2:      {value: 0.1189, std: 0.0016, runs: 3}
+  bandwidth_3db_hz:  {value: 9.18, std: 0.05, runs: 9}
+  servo_model:       {natural_freq_hz: 7.76, damping_ratio: 0.671, delay_ms: 1.30, validation_nrmse: 0.038, runs: 3, kp: 150, kd: 4}
+  speed_noise_rad_s: 0.068
+  position_resolution_rad: 0.0003835
