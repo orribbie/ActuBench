@@ -16,15 +16,25 @@ inertia is included too: a 6-inch, 5 lb plate adds 0.0068 kg·m², a third of th
 friction that follows the torque through the gears look the same. RS06 was recorded at 100 and 200 mm.
 RS03 only has 100 mm so far.
 
-## 2. Set the zero and check the torque scale
+## 2. Measure the zero and the torque scale
 
-`bench/zero_pendulum.py` sweeps the loaded arm slowly up and down around the bottom. Averaging the two
-directions cancels friction, which leaves the gravity curve. Its phase gives the true hanging position
-and its height shows how the drive's torque reading compares with the real torque.
+The loaded arm is swept slowly up and down around the bottom (`actubench record --sweep`, then `actubench scale`).
+The commanded torque is known, because the drive computes it as `kp × (goal − angle) − kd × speed`. It has to carry
+gravity plus friction, and friction changes sign with the direction. Averaging the two directions at each angle
+cancels it and leaves the gravity curve:
 
-This reading is a check on the setup and a starting point for the fit. For RS06 it turned out not to be
-the right number for simulation: the sweep suggests a torque scale of 1.15, but the motion fits 1.24.
-Part of the gap is that the torque the drive reports and the torque it was commanded differ by about 9%.
+- its **phase** gives the angle where the arm really hangs
+- its **height**, compared with *m·g·L*, gives the true torque per commanded torque
+
+On the simulated motor this recovers scales from 0.85 to 1.4 within 0.1%. It hasn't been tried on a real motor yet.
+For RS03, RS06 and EL05 we used an earlier version that read the drive's own torque estimate
+(`bench/zero_pendulum.py`). For RS06 that turned out not to be the right number: it suggested 1.15, but the motion
+fits 1.24. Part of the gap is that the reported and commanded torque differ by about 9%, which is why the sweep now uses the
+commanded one.
+
+`actubench check` makes a rough independent estimate from the ordinary recordings, by fitting gravity, inertia and
+friction together. For our three motors it gives 1.23, 1.26 and 1.25, within 5% of the values used in the models
+for RS03 (1.17), RS06 (1.24) and EL05 (1.24).
 
 ## 3. Record
 
@@ -68,16 +78,61 @@ Whole conditions are held out instead:
 For the RS06 arm-length test, the new arm's encoder zero is calibrated on the test recordings with all
 motor parameters frozen. That makes the score optimistic by at most 0.03°.
 
-## Differences from BAM
+## 6. Choose the model
 
-[BAM](https://github.com/Rhoban/bam) established this method for servos. These are the changes that mattered here:
+More friction terms always fit the training recordings better, so that can't be the test. `actubench identify` decides on the
+recordings left out:
 
-| | BAM models | ActuBench |
+1. Fit four friction models: sliding and viscous friction, then with load-dependent friction, with breakaway friction, and
+   with both. Each load and each arm length is left out in turn. Keep the simplest model within 3% of the best.
+2. Try three drive effects: holding commands, different friction with torque off, and a refitted torque scale. Add the best
+   one if it lowers the error by more than 3%, then try the rest again. When any is kept, compare the four friction models
+   once more, because the effects can change which friction terms matter.
+3. Fit the winner to everything.
+
+**The score** is the error compared with plain friction: a ratio for each condition left out, averaged geometrically, with
+driven motion and drops counted equally. We first used the plain average in degrees and changed it after seeing the results.
+On RS06, drops were a third of the recordings but 70–90% of the error, so a few of them decided everything. If your robot's
+motors are always on, `--drop-weight 0` judges driven motion only.
+
+**Seeds.** Of several random restarts, the one with the lowest *training* error is used, so the recordings left out never pick
+the seed. They do pick the model, though. `--final-test` keeps one condition out of every decision and scores it once at
+the end.
+
+The three released models were chosen by hand, before this procedure existed.
+[results.md](results.md#does-the-automatic-procedure-agree) compares the two.
+
+## What is new here, and what isn't
+
+**Not new.** The core idea comes from [BAM](https://github.com/Rhoban/bam): swing a known weight, replay the recording in
+simulation, and let CMA-ES adjust the parameters until the angles match. So do the four motions, the mean-angle-error score,
+and treating friction as a limit that can stop the joint but never push it. The friction terms are textbook, and averaging two
+sweep directions to cancel friction is a standard trick.
+
+**Different from BAM.**
+
+| | BAM | ActuBench |
 |---|---|---|
-| Torque scale | on the stiffness term (its Unitree actuator) | on the whole controller output |
-| Friction terms | six fixed combinations, m1 to m6 | breakaway, load and viscous terms that can be switched on one by one |
+| Made for | servos, with classes for a few other drives | drives with known position gains (MIT mode) |
+| Torque error of the drive | on the stiffness term, in its Unitree class | on the whole controller output, stiffness and damping |
+| Friction | six fixed combinations, m1 to m6 | terms switched on one by one, kept only if they help |
 | Friction with torque off | same as powered | can differ (RS06: 0.82×) |
-| Encoder zero | one per fit | one per arm mounting |
+| Encoder zero, torque scale | one per fit | one zero per arm mounting, one scale per session |
+| Testing | its guide leaves out one gain | leaves out whole loads and arm lengths |
+| Choosing the model | by comparing the six fits yourself | automatic, simplest model close to the best |
+| Fitter | one candidate at a time, through Optuna | written from scratch, a whole generation of candidates at once |
+
+BAM covers far more motors, and its richer models include friction that depends on the direction of the load, which this one
+doesn't have.
+
+**Other approaches.**
+
+- [PACE](https://arxiv.org/abs/2509.06342) (ETH Zürich) also fits joint angles with CMA-ES, but on the whole robot with its legs
+  in the air. It's quicker to apply to a finished robot and has been shown to transfer policies. Its friction is sliding
+  plus viscous, and it assumes the drive delivers the torque it's asked for. Known weights are what let a bench measure that
+  error, and friction under load.
+- [Actuator networks](https://arxiv.org/abs/1901.08652) learn the motor's response with a neural network. They can capture
+  effects nobody thought of, but need measured joint torque and don't give you parameters to put in a simulator.
 
 Two things to know if you compare against BAM yourself:
 

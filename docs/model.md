@@ -45,12 +45,14 @@ The MIT command always carries a zero velocity setpoint, so the firmware torque 
 * en = torque_enable; torque off (en = 0) is a zero-gain frame: tau_m = 0, free swing.
 * `delay` (s): goal and torque_enable are read at t - delay, once per sub-step. With flag `zoh` (the
   released models) each 4 ms command is held until the next one arrives, as the drive does. Without it
-  they are linearly interpolated between samples (en re-thresholded at 0.5).
+  they are linearly interpolated between samples (en re-thresholded at 0.5). With `zoh`, delay acts in whole
+  sub-steps: every value between 0 and 2 ms gives exactly the same motion, so the RS03 and RS06 fits only
+  say "under 2 ms". The digits in their files carry no information.
 * r = true torque per firmware torque unit (~ 1/K, K = reported/true gravity torque from the
   quasi-static sweeps). It scales the WHOLE clamped PD output, kp and kd terms alike (scaling kp only, as
   BAM's Unitree actuator does, fitted clearly worse on these drives).
-* tau_fw_max is fixed at the drive limit (RS03 60, RS06 36 firmware units); it never binds on
-  this bench, so it is not fitted.
+* tau_fw_max is fixed at the drive limit (RS03 60, RS06 36, EL05 6 firmware units). It isn't fitted, because
+  RS03 and RS06 never went above a fifth of it, and only one EL05 recording reached it.
 * r per session: fixed at 1/K from the config (`sessions.<date>.K` or `.r`), or free
   (`r[<session>]`, bounds `bounds.r`). A session with no K/r in the config is always free.
 

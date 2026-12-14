@@ -5,7 +5,7 @@ flange, and a weight plate is clamped to the tip with an M6 bolt. Angle 0 is the
 
 ## Safety
 
-**Read this before running anything in `bench/`. These scripts swing several kilograms.**
+**Read this before recording anything. The recorder swings several kilograms.**
 
 - **An abort drops the load.** When a limit trips, or you press Ctrl-C, the recorder cuts torque and the
   arm falls.
@@ -14,36 +14,36 @@ flange, and a weight plate is clamped to the tip with an M6 bolt. Angle 0 is the
 - Keep everyone out of the swing plane, and keep a hand near the power switch.
 - Set a current limit on the power supply. A falling arm pushes energy back into it, so use a battery or a
   supply that tolerates that.
-- The scripts in this folder were tidied up for this repository after the data was recorded. They load and
-  parse correctly but haven't been run on a motor since, so start with no plate attached.
+- **The recorder is new.** On a simulated Robstride it sends exactly the same commands as the script that made
+  the recordings here, but it hasn't run on a real motor yet. Start with no plate attached.
 
 ## Parts
 
-- Motor: Robstride RS03, RS06 or EL05
-- Bracket and arm: [`hardware/`](../hardware) (100, 150 and 200 mm arms; 75, 110 and 150 mm for EL05)
+- A motor with a drive that fits [these requirements](your-actuator.md#will-it-work-with-my-motor)
+- Bracket and arm. [`hardware/`](../hardware) has ours for RS03, RS06 and EL05 (100, 150 and 200 mm arms; 75, 110 and 150 mm for EL05)
 - Plates: 0.25 to 5 lb. Weigh everything that moves with the plate, including bolt, nuts and washers.
-- CAN: SocketCAN, or the Robstride USB adapter (`--iface robstride_adapter --channel /dev/ttyUSB0`)
+- For Robstride: SocketCAN, or the USB adapter (`--driver-arg iface=robstride_adapter --driver-arg channel=/dev/ttyUSB0`)
 
 The later RS06 recordings used a lighter arm of a different design that isn't included. Every recording
 stores its arm's length and effective mass, so this doesn't affect the fits.
 
-## Recording one load
+## Measuring the load
 
-From `bench/`, with `pip install -e "..[bench]"`:
+- `--mass` is everything that moves with the plate: plate, bolt, nuts and washers.
+- `--arm-mass` is the *effective* arm mass: `2 × arm weight × distance to its centre of mass ÷ length`. Balance the arm on
+  an edge to find its centre of mass.
+- `--tip-inertia` is the plate's own inertia: `0.5 × mass × (outer radius² + inner radius²)`.
+- `--kd` should grow with inertia. `actubench plan` suggests `kd = 2ζ√(40·J)` with ζ = 0.3. We used about 0.25 for RS06, 0.4
+  for RS03, and a fixed kd of 0.3 for EL05.
+
+## Robstride example
 
 ```bash
-# 1. Set the encoder zero. Do this once per arm mounting, with a heavy plate on.
-python zero_pendulum.py --model rs06 --id 1 --mass 2.29 --arm-mass 0.0184 --length 0.10
-
-# 2. Record the four motions at five gains (20 recordings).
-python all_record.py --model rs06 --id 1 --mass 0.927 --arm-mass 0.0184 --length 0.10 \
-    --tip-inertia 0.00074 --kd 0.62 --logdir ../data/rs06
+actubench record --motor rs06 --driver robstride --driver-arg model=rs06 --driver-arg id=1 \
+    --mass 0.927 --arm-mass 0.0184 --length 0.10 --tip-inertia 0.00074 --kd 0.62
 ```
 
-- `--arm-mass` is the *effective* arm mass: `2 × arm weight × distance to its centre of mass ÷ length`.
-- `--tip-inertia` is the plate's own inertia: `0.5 × mass × (outer radius² + inner radius²)`.
-- `--kd` should grow with inertia. `kd = 2ζ√(40·J)` works, with ζ around 0.25 for RS06 and 0.4 for RS03.
-  EL05 was recorded at a fixed kd of 0.3.
+`bench/zero_pendulum.py` stores the zero inside a Robstride motor, so `--zero` isn't needed afterwards.
 
 ## Loads on the printed parts
 
