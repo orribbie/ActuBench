@@ -18,13 +18,13 @@ scored on, so use the three files above for simulation. The variants are defined
 | joint `damping` | `b` |
 | joint `frictionloss` | `Fc`, plus the load term if the joint carries a steady load |
 | position actuator `kp`, `kv` | your gains × torque scale (RS03 1.171, RS06 1.245, EL05 1.239). **Scale both.** |
-| `forcerange` | the manufacturer's peak torque. The bench never reached the limit. |
+| `forcerange` | the manufacturer's peak torque. Only one EL05 recording reached the drive's limit, so it isn't measured. |
 
 MuJoCo's `frictionloss` is a single constant, so it can't express breakaway friction or friction that
 grows with load. For those, compute the limit yourself with `actubench.actuator.Actuator` and apply it
 through `qfrc_applied`, with `frictionloss` set to 0.
 
-`python -m actubench.export --params models/rs03.json` writes a note with every value filled in.
+`actubench export --params models/rs03.json` writes a note with every value filled in.
 
 ## Parameters to leave behind
 

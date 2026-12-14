@@ -42,27 +42,24 @@ def err(a, b):
 
 
 def bars():
-    r = json.load(open(f"{ROOT}/docs/results.json"))
-    h, loco, el05 = r["heldout"], r["rs03_each_load_mean"], r["el05_each_load_mean"]
-    tests = [("RS03\neach load held out", loco["A0"], loco["A5"]),
-             ("RS03\nkp 25 held out", h["rs03 A0 kp25"]["error_deg"], h["rs03 A5 kp25"]["error_deg"]),
-             ("RS06\n200 mm arm", h["rs06 A0 arm200mm"]["error_deg"], h["rs06 A6 arm200mm"]["error_deg"]),
-             ("RS06\n0.927 kg at 200 mm", h["rs06 A0 load0.927_arm200mm"]["error_deg"],
-              h["rs06 A6 load0.927_arm200mm"]["error_deg"]),
-             ("EL05\neach load held out", el05["A0"], el05["A7"]),
-             ("EL05\nkp 25 held out", h["el05 A0 kp25"]["error_deg"], h["el05 A7 kp25"]["error_deg"])]
-    fig, ax = plt.subplots(figsize=(14, 4.8))
-    for j, (col, lab) in enumerate([(BLUE, "BAM-style baseline"), (ORANGE, "ActuBench")]):
-        x = np.arange(len(tests)) + (j - 0.5) * 0.37
-        v = [t[1 + j] for t in tests]
-        ax.bar(x, v, 0.35, color=col, label=lab)
-        for xi, vi in zip(x, v):
-            ax.text(xi, vi + 0.03, f"{vi:.2f}°", ha="center", fontsize=11, color=INK)
-    ax.set_xticks(range(len(tests)), [t[0] for t in tests])
-    ax.set_ylabel("mean angle error, deg"); ax.set_ylim(0, 2.05); ax.grid(axis="x", visible=False)
-    ax.set_title("Error on loads, gains and arm lengths left out of the fit (lower is better)", pad=14)
-    ax.legend(loc="upper right")
-    fig.savefig(f"{ROOT}/assets/heldout_error.png", dpi=150, bbox_inches="tight"); plt.close(fig)
+    head = json.load(open(f"{ROOT}/docs/results.json"))["headline"]
+    names = ["RS03\n5 loads", "RS06\n8 loads", "RS06\nnew 200 mm arm", "EL05\n4 loads"]
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6))
+    for ax, kind, title in zip(axes, ("driven", "drops"), ("Motor driving", "Free drops, motor off")):
+        top = max(max(r[kind]) for r in head.values())
+        for j, (col, lab) in enumerate([(BLUE, "plain friction"), (ORANGE, "ActuBench")]):
+            x = np.arange(len(head)) + (j - 0.5) * 0.37
+            v = [r[kind][j] for r in head.values()]
+            ax.bar(x, v, 0.35, color=col, label=lab)
+            for xi, vi in zip(x, v):
+                ax.text(xi, vi + 0.015 * top, f"{vi:.2f}°", ha="center", fontsize=10.5, color=INK)
+        ax.set_xticks(range(len(head)), names)
+        ax.set_ylim(0, 1.12 * top); ax.grid(axis="x", visible=False); ax.set_title(title)
+    axes[0].set_ylabel("mean angle error, deg")
+    fig.suptitle("Error on recordings left out of the fit (lower is better; the two scales differ)", x=0.065, ha="left",
+                 fontsize=13, y=1.0)
+    axes[1].legend(loc="upper right")
+    fig.tight_layout(); fig.savefig(f"{ROOT}/assets/heldout_error.png", dpi=150, bbox_inches="tight"); plt.close(fig)
 
 
 def traces():
@@ -84,7 +81,7 @@ def traces():
         if not log.te.all():
             ax.axvspan(log.t[np.argmin(log.te)], log.t[-1], color=SHADE, zorder=0)
         ax.plot(log.t, q, color=INK, lw=2.4, label="measured")
-        ax.plot(log.t, base, color=BLUE, lw=1.8, ls=DASH, label="BAM-style baseline")
+        ax.plot(log.t, base, color=BLUE, lw=1.8, ls=DASH, label="plain friction")
         ax.plot(log.t, ours, color=ORANGE, lw=1.8, label="ActuBench")
         ax.set_title(f"{title}\nerror {err(base, q):.2f}° → {err(ours, q):.2f}°", fontsize=12)
         ax.set_xlim(0, log.t[-1])
@@ -111,7 +108,7 @@ def animation(fps=20, t0=1.5):
     off = log.t[np.argmin(log.te)]
     b.axvspan(off, log.t[-1], color=SHADE, zorder=0)
     lines = [b.plot([], [], color=c, lw=2.4 if c == INK else 1.9, ls=DASH if c == BLUE else "-", label=l)[0]
-             for (c, l) in ((INK, "measured"), (BLUE, "BAM-style baseline"), (ORANGE, "ActuBench"))]
+             for (c, l) in ((INK, "measured"), (BLUE, "plain friction"), (ORANGE, "ActuBench"))]
     b.set_xlim(t0, log.t[-1]); b.set_ylim(-95, 78); b.set_xlabel("time, s"); b.set_ylabel("arm angle, deg")
     b.text(off + 0.08, -88, "torque off: free swing", fontsize=10, color=INK2)
     b.set_title("Both models were fitted on a 100 mm arm only", fontsize=12)
