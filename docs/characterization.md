@@ -44,13 +44,13 @@ Run one with `python run_test.py --model rs06 --test t3 --unit A --id 1` from `b
 
 ## How this compares with the pendulum
 
-| | RS06 free shaft | RS06 pendulum | RS03 free shaft | RS03 pendulum |
-|---|---|---|---|---|
-| Rotor inertia, kg·m² | 0.0282 | 0.0203 | 0.119 | 0.0735 |
-| Sliding friction, N·m | 0.132 | 0.217 | 0.263 | 0.350 |
-| Breakaway friction, N·m | 0.428 | 0.309 | 1.26 | 0.631 |
+| | RS03 free | RS03 pendulum | RS06 free | RS06 pendulum | EL05 free | EL05 pendulum |
+|---|---|---|---|---|---|---|
+| Rotor inertia, kg·m² | 0.119 | 0.0735 | 0.0282 | 0.0203 | 0.0086 | 0.0082 |
+| Sliding friction, N·m | 0.263 | 0.350 | 0.132 | 0.217 | 0.038 | 0.022 |
+| Breakaway friction, N·m | 1.26 | 0.631 | 0.428 | 0.309 | 0.168 | not modelled |
 
-The two methods differ by a factor of 1.4 to 2, and the cause isn't known. Different torque units explain only
+EL05's inertia agrees within 5%. Everything else differs by a factor of 1.3 to 2, and the cause isn't known. Different torque units explain only
 part of it: converting the free-shaft values to real torque would widen the inertia gap. The pendulum
 values are the ones that reproduce motion under load, so those are the released models. Treat the
 free-shaft values as a quick first estimate.

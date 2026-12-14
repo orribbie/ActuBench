@@ -19,8 +19,8 @@ flange, and a weight plate is clamped to the tip with an M6 bolt. Angle 0 is the
 
 ## Parts
 
-- Motor: Robstride RS03 or RS06
-- Bracket and arm: [`hardware/`](../hardware) (100, 150 and 200 mm arms)
+- Motor: Robstride RS03, RS06 or EL05
+- Bracket and arm: [`hardware/`](../hardware) (100, 150 and 200 mm arms; 75, 110 and 150 mm for EL05)
 - Plates: 0.25 to 5 lb. Weigh everything that moves with the plate, including bolt, nuts and washers.
 - CAN: SocketCAN, or the Robstride USB adapter (`--iface robstride_adapter --channel /dev/ttyUSB0`)
 
@@ -43,6 +43,7 @@ python all_record.py --model rs06 --id 1 --mass 0.927 --arm-mass 0.0184 --length
 - `--arm-mass` is the *effective* arm mass: `2 × arm weight × distance to its centre of mass ÷ length`.
 - `--tip-inertia` is the plate's own inertia: `0.5 × mass × (outer radius² + inner radius²)`.
 - `--kd` should grow with inertia. `kd = 2ζ√(40·J)` works, with ζ around 0.25 for RS06 and 0.4 for RS03.
+  EL05 was recorded at a fixed kd of 0.3.
 
 ## Loads on the printed parts
 

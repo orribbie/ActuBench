@@ -55,6 +55,7 @@ VARIANTS = {
     "A5": dict(zero="mount", scale="session_fixed", stribeck=True, load=True, substeps=2, zoh=True),
     "A6": dict(zero="mount", scale="session_free", length=True, stribeck=True, load=True,
                substeps=2, zoh=True, off_scale=True),
+    "A7": dict(zero="mount", scale="session_fixed", load=True, substeps=2),
 }
 VARIANT_DOC = {
     "A0": "BAM kdf_m1 equivalent: kd-scaled law, Coulomb+viscous, one global zero, fixed global scale",
@@ -65,6 +66,7 @@ VARIANT_DOC = {
     "A4L": "A4, but length-scale mounts get a free tip-radius scale and share the reference session's torque scale",
     "A5": "A3 + command hold (the drive holds each 4 ms command until the next). Released RS03 model",
     "A6": "A4L + command hold + a separate friction scale while torque is off. Released RS06 model",
+    "A7": "A3 without the breakaway term. Released EL05 model",
 }
 
 GLOBAL_KINDS = ("armature", "delay", "Fc", "dFs", "vs", "alpha", "b", "k_g", "k_r", "k_m", "c_ls", "foff")

@@ -4,9 +4,10 @@
 |---|---|---|---|
 | `rs03.json` | Robstride RS03 | A5 | 117 recordings, 100 mm arm, 0 to 2.29 kg |
 | `rs06.json` | Robstride RS06 | A6 | 164 recordings, 100 and 200 mm arms, 0 to 2.29 kg |
+| `el05.json` | Robstride EL05 (EduLite 05) | A7 | 79 recordings, 75 mm arm, 0 to 0.584 kg |
 
 `heldout/` holds the fits used for the results table. Each was fitted without the recordings it is
-scored on, so use the two files above for simulation. The variants are defined in
+scored on, so use the three files above for simulation. The variants are defined in
 [docs/model.md](../docs/model.md).
 
 ## In MuJoCo
@@ -16,7 +17,7 @@ scored on, so use the two files above for simulation. The variants are defined i
 | joint `armature` | `armature` |
 | joint `damping` | `b` |
 | joint `frictionloss` | `Fc`, plus the load term if the joint carries a steady load |
-| position actuator `kp`, `kv` | your gains × torque scale (RS03 1.171, RS06 1.245). **Scale both.** |
+| position actuator `kp`, `kv` | your gains × torque scale (RS03 1.171, RS06 1.245, EL05 1.239). **Scale both.** |
 | `forcerange` | the manufacturer's peak torque. The bench never reached the limit. |
 
 MuJoCo's `frictionloss` is a single constant, so it can't express breakaway friction or friction that

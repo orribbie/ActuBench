@@ -21,6 +21,7 @@ G = 9.80665
 def main():
     ck = Checker("test_actuator")
     for motor, name in (("rs03", "sin_sin_kp15_m0.927"), ("rs06", "2026-09-24_190202"),
+                        ("el05", "sin_sin_kp15_m0.244"), ("el05", "lift_and_drop_kp25_m0.584"),
                         ("rs06", "up_and_down_kp170_m2.29_l0.2")):
         cfg, path = load_config(motor), os.path.join(PKG_ROOT, "models", f"{motor}.json")
         log = next(l for l in load_logs(cfg) if name in l.name)
@@ -35,8 +36,12 @@ def main():
         q, dq, out = log.q[0], log.dq[0], []
         for k in range(len(log.t)):
             out.append(q)
-            for _ in range(2):
-                tau_m = act.motor_torque(q, dq, log.goal[k], log.header["kp"], log.header["kd"])
+            for sub in range(2):
+                goal, on = log.goal[k], bool(log.te[k])
+                if sub and not doc["flags"]["zoh"]:         # without zoh, commands are blended
+                    n = min(k + 1, len(log.t) - 1)
+                    goal, on = (goal + log.goal[n]) / 2, on or bool(log.te[n])
+                tau_m = act.motor_torque(q, dq, goal, log.header["kp"], log.header["kd"]) if on else 0.0
                 tau_g = (m + a / 2) * G * L * np.sin(q + delta)
                 F = act.friction_limit(dq, tau_m, tau_g, (m + a) * G)
                 dq = float(act.step_velocity(dq, tau_m - tau_g, J, h, F))

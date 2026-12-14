@@ -1,0 +1,126 @@
+{
+ "format": "actubench-params-v1",
+ "motor": "el05",
+ "variant": "A7",
+ "variant_doc": "A3 without the breakaway term. Released EL05 model",
+ "flags": {
+  "zero": "mount",
+  "scale": "session_fixed",
+  "length": false,
+  "stribeck": false,
+  "load": true,
+  "load_static": false,
+  "alpha_free": false,
+  "delay_free": true,
+  "substeps": 2,
+  "off_scale": false,
+  "zoh": false
+ },
+ "tau_fw_max": 6.0,
+ "values": {
+  "armature": 0.008191810549236317,
+  "delay": 0.0018400406919353376,
+  "Fc": 0.022100969286729652,
+  "b": 0.012618830397171219,
+  "dFs": 0.0,
+  "vs": 1.0,
+  "alpha": 2.0,
+  "k_g": 2.8798821351586738e-08,
+  "k_r": 0.005385793276163078,
+  "k_m": 0.025603101461503748,
+  "c_ls": 0.0,
+  "foff": 1.0,
+  "delta[2026-09-07_L75_a14.6g]": -0.02317688647547178,
+  "r[2026-09-07]": 1.2391573729863692
+ },
+ "derived": {
+  "Fs": 0.022100969286729652,
+  "K[2026-09-07]": 0.807
+ },
+ "free": [
+  "armature",
+  "delay",
+  "Fc",
+  "b",
+  "k_g",
+  "k_r",
+  "k_m",
+  "delta[2026-09-07_L75_a14.6g]"
+ ],
+ "bounds": {
+  "armature": [
+   0.002,
+   0.03
+  ],
+  "delay": [
+   0.0,
+   0.02
+  ],
+  "Fc": [
+   0.0,
+   0.3
+  ],
+  "b": [
+   0.0,
+   0.1
+  ],
+  "dFs": [
+   0.0,
+   0.3
+  ],
+  "vs": [
+   0.002,
+   0.5
+  ],
+  "alpha": [
+   0.5,
+   10.0
+  ],
+  "k_g": [
+   0.0,
+   0.3
+  ],
+  "k_r": [
+   0.0,
+   0.05
+  ],
+  "k_m": [
+   0.0,
+   0.2
+  ],
+  "c_ls": [
+   0.0,
+   3.0
+  ],
+  "foff": [
+   0.2,
+   3.0
+  ],
+  "delta[2026-09-07_L75_a14.6g]": [
+   -0.35,
+   0.35
+  ],
+  "r[2026-09-07]": [
+   0.8,
+   1.6
+  ]
+ },
+ "r_tie": {},
+ "length_mounts": [],
+ "mounts": [
+  "2026-09-07_L75_a14.6g"
+ ],
+ "sessions": [
+  "2026-09-07"
+ ],
+ "config": "el05.json",
+ "fit": {
+  "holdout": "none",
+  "seed": 1,
+  "popsize": 20,
+  "generations": 224,
+  "best_train_objective": 0.4151005009128797,
+  "n_train": 79,
+  "n_test": 0
+ }
+}

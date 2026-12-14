@@ -1,8 +1,8 @@
 # Adding recordings or a new motor
 
-## New recordings for RS03 or RS06
+## New recordings for RS03, RS06 or EL05
 
-Put the `.json` files (gzipped or not) in `data/rs03/` or `data/rs06/`. They are picked up automatically:
+Put the `.json` files (gzipped or not) in `data/rs03/`, `data/rs06/` or `data/el05/`. They are picked up automatically:
 
 - The date in the file name (`YYYY-MM-DD_HHMMSS_...`) becomes the **session**. Each session has its own torque scale.
 - Date, arm length and arm mass together make a **mounting**. Each mounting has its own encoder zero.

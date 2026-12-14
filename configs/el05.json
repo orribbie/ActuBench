@@ -1,0 +1,60 @@
+{
+  "motor": "el05",
+  "comment": "Robstride EduLite 05 pendulum bench. Keys starting with 'comment' are ignored. See docs/adding-data.md.",
+  "data_dir": "data/el05",
+  "dt": 0.004,
+  "tau_fw_max": 6.0,
+  "comment_tau_fw_max": "The manual's frame table says 6 N.m, the vendor sample code 5.5.",
+  "armature_nominal": 0.0086,
+  "deploy_kp": 100.0,
+  "stuck_threshold_deg": 10.0,
+  "sessions": {
+    "2026-09-07": {
+      "K": 0.807,
+      "comment": "75 mm arm (arm_mass 0.0146), masses 0/0.13/0.244/0.584. K = reported/true gravity torque from slow sweeps at 4 loads, with an early version of the sweep analysis."
+    }
+  },
+  "date_alias": {},
+  "mount_names": {},
+  "file_overrides": {},
+  "exclude": {},
+  "bifurcation": {
+    "2026-09-07_212117": "stuck"
+  },
+  "comment_bifurcation": "0.13 kg kp4 drop stuck while the four other 0.13 kg drops, released at almost the same gravity torque, fell.",
+  "a0_scale_session": "2026-09-07",
+  "length_scale_mounts": [],
+  "default_holdout": "config:0.244@0.075",
+  "bounds": {
+    "armature": [0.002, 0.03],
+    "delay": [0.0, 0.02],
+    "Fc": [0.0, 0.3],
+    "dFs": [0.0, 0.3],
+    "vs": [0.002, 0.5],
+    "alpha": [0.5, 10.0],
+    "b": [0.0, 0.1],
+    "k_g": [0.0, 0.3],
+    "k_r": [0.0, 0.05],
+    "k_m": [0.0, 0.2],
+    "c_ls": [0.0, 3.0],
+    "delta": [-0.35, 0.35],
+    "r": [0.8, 1.6],
+    "s": [0.8, 1.2]
+  },
+  "init": {
+    "armature": 0.0086,
+    "delay": 0.001,
+    "Fc": 0.04,
+    "dFs": 0.03,
+    "vs": 0.05,
+    "alpha": 2.0,
+    "b": 0.005,
+    "k_g": 0.01,
+    "k_r": 0.002,
+    "k_m": 0.01,
+    "c_ls": 0.0,
+    "delta": 0.0,
+    "r": 1.2,
+    "s": 1.0
+  }
+}

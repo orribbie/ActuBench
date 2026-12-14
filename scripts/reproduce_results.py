@@ -22,6 +22,7 @@ from actubench.evaluate import simulate_params              # noqa: E402
 from actubench.model import load_params                     # noqa: E402
 
 LOADS = ["0", "0.247", "0.474", "0.927", "2.29"]
+EL05_LOADS = ["0", "0.13", "0.244", "0.584"]
 
 
 def per_log_error(cfg, doc, logs):
@@ -32,11 +33,11 @@ def per_log_error(cfg, doc, logs):
 def score_heldout():
     """{(motor, variant, test): [(error, driven, drops), ...one per seed]}"""
     out = defaultdict(list)
-    cfgs = {m: load_config(m) for m in ("rs03", "rs06")}
+    cfgs = {m: load_config(m) for m in ("rs03", "rs06", "el05")}
     data = {m: load_logs(c) for m, c in cfgs.items()}
     hdir = os.path.join(ROOT, "models", "heldout")
     for fn in sorted(os.listdir(hdir)):
-        motor, variant, test = re.match(r"(rs\d+)_(\w+?)_(.+)_s\d+\.json", fn).groups()
+        motor, variant, test = re.match(r"([a-z]+\d+)_(\w+?)_(.+)_s\d+\.json", fn).groups()
         doc = load_params(os.path.join(hdir, fn))
         _, held, _, _ = split_logs(data[motor], doc["fit"]["holdout"])
         e = per_log_error(cfgs[motor], doc, held)
@@ -62,18 +63,24 @@ def main():
             for v in ("A0", "A2", "A3", "A5")}
     res["rs03_each_load_mean"] = {k: round(v, 4) for k, v in loco.items()}
     print(f"{'RS03, each load held out in turn (mean of 5)':44s} {loco['A0']:10.2f} {loco['A5']:10.2f}")
+    el05 = {v: float(np.mean([mean(("el05", v, f"load{c}")) for c in EL05_LOADS]))
+            for v in ("A0", "A2", "A7", "A3")}
+    res["el05_each_load_mean"] = {k: round(v, 4) for k, v in el05.items()}
     for motor, v, test, label in (("rs03", "A5", "kp25", "RS03, kp 25 logs held out"),
                                   ("rs06", "A6", "arm200mm", "RS06, fit on 100 mm arm, tested on 200 mm"),
-                                  ("rs06", "A6", "load0.927_arm200mm", "RS06, 0.927 kg at 200 mm held out")):
+                                  ("rs06", "A6", "load0.927_arm200mm", "RS06, 0.927 kg at 200 mm held out"),
+                                  ("el05", "A7", "kp25", "EL05, kp 25 logs held out")):
         print(f"{label:44s} {mean((motor, 'A0', test)):10.2f} {mean((motor, v, test)):10.2f}")
+    print(f"{'EL05, each load held out in turn (mean of 4)':44s} {el05['A0']:10.2f} {el05['A7']:10.2f}")
 
     print("\nWhat each ingredient buys")
     print("  RS03 (each load held out): " + "  ->  ".join(f"{v} {loco[v]:.2f}" for v in loco))
     print("  RS06 (200 mm held out):    " + "  ->  ".join(
         f"{v} {mean(('rs06', v, 'arm200mm')):.2f}" for v in ("A0", "A1", "A3", "A4L", "A6")))
+    print("  EL05 (each load held out): " + ",  ".join(f"{v} {el05[v]:.2f}" for v in el05))
 
     print("\nReleased models on all logs they were fitted to (in-sample)")
-    for motor in ("rs03", "rs06"):
+    for motor in ("rs03", "rs06", "el05"):
         doc = load_params(os.path.join(ROOT, "models", f"{motor}.json"))
         logs, _, bif, _ = split_logs(data[motor], "none")
         e = per_log_error(cfgs[motor], doc, logs)

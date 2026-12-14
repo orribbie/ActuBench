@@ -1,0 +1,128 @@
+{
+ "format": "actubench-params-v1",
+ "motor": "el05",
+ "variant": "A3",
+ "variant_doc": "A2 + load-dependent friction (|gravity torque|, radial load, |motor torque|)",
+ "flags": {
+  "zero": "mount",
+  "scale": "session_fixed",
+  "length": false,
+  "stribeck": true,
+  "load": true,
+  "load_static": false,
+  "alpha_free": false,
+  "delay_free": true,
+  "substeps": 2,
+  "off_scale": false,
+  "zoh": false
+ },
+ "tau_fw_max": 6.0,
+ "values": {
+  "armature": 0.008128076402366477,
+  "delay": 0.0018663394311921727,
+  "Fc": 0.021883798051036484,
+  "b": 0.013488916344477672,
+  "dFs": 0.010216154384501212,
+  "vs": 0.24818303557137064,
+  "alpha": 2.0,
+  "k_g": 2.4406323767716234e-06,
+  "k_r": 0.004883518691268997,
+  "k_m": 0.014795437595546572,
+  "c_ls": 0.0,
+  "foff": 1.0,
+  "delta[2026-09-07_L75_a14.6g]": -0.01829582362872778,
+  "r[2026-09-07]": 1.2391573729863692
+ },
+ "derived": {
+  "Fs": 0.0320999524355377,
+  "K[2026-09-07]": 0.807
+ },
+ "free": [
+  "armature",
+  "delay",
+  "Fc",
+  "b",
+  "dFs",
+  "vs",
+  "k_g",
+  "k_r",
+  "k_m",
+  "delta[2026-09-07_L75_a14.6g]"
+ ],
+ "bounds": {
+  "armature": [
+   0.002,
+   0.03
+  ],
+  "delay": [
+   0.0,
+   0.02
+  ],
+  "Fc": [
+   0.0,
+   0.3
+  ],
+  "b": [
+   0.0,
+   0.1
+  ],
+  "dFs": [
+   0.0,
+   0.3
+  ],
+  "vs": [
+   0.002,
+   0.5
+  ],
+  "alpha": [
+   0.5,
+   10.0
+  ],
+  "k_g": [
+   0.0,
+   0.3
+  ],
+  "k_r": [
+   0.0,
+   0.05
+  ],
+  "k_m": [
+   0.0,
+   0.2
+  ],
+  "c_ls": [
+   0.0,
+   3.0
+  ],
+  "foff": [
+   0.2,
+   3.0
+  ],
+  "delta[2026-09-07_L75_a14.6g]": [
+   -0.35,
+   0.35
+  ],
+  "r[2026-09-07]": [
+   0.8,
+   1.6
+  ]
+ },
+ "r_tie": {},
+ "length_mounts": [],
+ "mounts": [
+  "2026-09-07_L75_a14.6g"
+ ],
+ "sessions": [
+  "2026-09-07"
+ ],
+ "config": "el05.json",
+ "fit": {
+  "holdout": "config:0.13@0.075",
+  "seed": 1,
+  "popsize": 20,
+  "generations": 230,
+  "best_train_objective": 0.3579058309116273,
+  "n_train": 60,
+  "n_test": 19
+ }
+}

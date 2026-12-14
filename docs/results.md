@@ -18,7 +18,36 @@ seeds. `python scripts/reproduce_results.py` recomputes them and writes [`result
 
 The heaviest load is the hardest, because the model has to extrapolate beyond everything it was fitted on.
 
-## What each ingredient adds
+## EL05: one load held out at a time
+
+| Load held out | Baseline | ActuBench |
+|---|---|---|
+| 0 kg | 0.25° | 0.22° |
+| 0.13 kg | 1.09° | 0.67° |
+| 0.244 kg | 0.79° | 0.68° |
+| 0.584 kg | 1.17° | 1.81° |
+| **Mean** | **0.82°** | **0.85°** |
+
+ActuBench is better at the three lighter loads and clearly worse at the heaviest. The loss is all in the
+drops: the model gets the swing right but stops the arm about 10° from where it really came to rest. Driven
+motion at that load is slightly better (0.48° to 0.45°). Once that load is included in the fit, as it is in the released
+model, the in-sample error is 0.42°.
+
+EL05 needed a different friction model from the other two motors:
+
+| EL05, mean of the four loads | Error |
+|---|---|
+| Baseline: sliding + viscous friction | 0.82° |
+| + breakaway friction | 1.87° |
+| + breakaway and load friction (what worked on RS03) | 1.53° |
+| + load friction only (released) | 0.85° |
+
+With the breakaway term, the fit predicted that a released 0.244 kg arm would stop at about 29° when it
+really came to rest within 3° of the bottom. EL05 does have breakaway friction, since free-shaft tests measured 0.17 N·m. These
+recordings just don't pin it down well enough to fit. The released model therefore lets small loads fall
+too easily.
+
+## What each ingredient adds on RS03 and RS06
 
 | RS03, mean of the five loads | Error |
 |---|---|
@@ -45,6 +74,7 @@ not help. The gain came from the torque scale and from how the motor behaves wit
 | RS03, kp 25 | 0.24° | 0.24° | 1.45° | 0.70° |
 | RS06, 200 mm arm | 0.56° | 0.34° | 3.06° | 1.64° |
 | RS06, 0.927 kg at 200 mm | 0.53° | 0.32° | 2.45° | 2.19° |
+| EL05, kp 25 | 0.21° | 0.20° | 1.65° | 1.13° |
 
 On RS03 almost all of the gain is in the drops. Averaged over the five held-out loads, driven error only goes
 from 0.45° to 0.39°, while drops go from 5.09° to 1.18°. RS06 improves in both.
@@ -60,7 +90,7 @@ BAM's multi-worker mode, so see the optimizer note in [methodology](methodology.
 
 ## Where the models still fail
 
-- **Drops at the balance point.** In nine drops, gravity at release was almost exactly equal to breakaway
+- **Drops at the balance point.** In ten drops, gravity at release was almost exactly equal to breakaway
   friction. Some of those arms fell and some stuck, with no visible difference beforehand. The models
   predict them no better than a coin toss, so they are excluded from fitting and scoring. They are listed under `bifurcation` in
   [`configs/`](../configs).
@@ -72,3 +102,5 @@ BAM's multi-worker mode, so see the optimizer note in [methodology](methodology.
 - **RS06 was recorded on two dates that don't quite agree.** The slow sweeps gave torque scales about 8% apart. It could be a
   different motor unit or an early arm that was shorter than its drawing, and the data can't tell which.
   The model absorbs the difference in a length factor for that arm, which is not a real measurement.
+- **EL05 under its heaviest load**, as described above. It was also recorded with only one arm (75 mm), one damping
+  gain (kd 0.3) and nothing above kp 40, so treat it as a starting point at robot gains.

@@ -19,6 +19,8 @@ from actubench.data import load_logs, summarize_counts
 EXPECTED = {
     "rs03": dict(n=118, sessions={"2026-09-08": 118},
                  mounts={"2026-09-08_L100_a21.2g": 118}),
+    "el05": dict(n=80, sessions={"2026-09-07": 80},
+                 mounts={"2026-09-07_L75_a14.6g": 80}),
     "rs06": dict(n=172, sessions={"2026-09-08": 94, "2026-09-24": 78},
                  mounts={"2026-09-08_L100_a28.2g": 94, "2026-09-24_L100_a18.4g": 29,
                          "2026-09-24_L200_a32.8g": 49}),

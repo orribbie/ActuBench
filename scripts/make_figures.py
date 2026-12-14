@@ -43,13 +43,15 @@ def err(a, b):
 
 def bars():
     r = json.load(open(f"{ROOT}/docs/results.json"))
-    h, loco = r["heldout"], r["rs03_each_load_mean"]
+    h, loco, el05 = r["heldout"], r["rs03_each_load_mean"], r["el05_each_load_mean"]
     tests = [("RS03\neach load held out", loco["A0"], loco["A5"]),
              ("RS03\nkp 25 held out", h["rs03 A0 kp25"]["error_deg"], h["rs03 A5 kp25"]["error_deg"]),
-             ("RS06\n100 mm arm → 200 mm", h["rs06 A0 arm200mm"]["error_deg"], h["rs06 A6 arm200mm"]["error_deg"]),
+             ("RS06\n200 mm arm", h["rs06 A0 arm200mm"]["error_deg"], h["rs06 A6 arm200mm"]["error_deg"]),
              ("RS06\n0.927 kg at 200 mm", h["rs06 A0 load0.927_arm200mm"]["error_deg"],
-              h["rs06 A6 load0.927_arm200mm"]["error_deg"])]
-    fig, ax = plt.subplots(figsize=(10.5, 4.6))
+              h["rs06 A6 load0.927_arm200mm"]["error_deg"]),
+             ("EL05\neach load held out", el05["A0"], el05["A7"]),
+             ("EL05\nkp 25 held out", h["el05 A0 kp25"]["error_deg"], h["el05 A7 kp25"]["error_deg"])]
+    fig, ax = plt.subplots(figsize=(14, 4.8))
     for j, (col, lab) in enumerate([(BLUE, "BAM-style baseline"), (ORANGE, "ActuBench")]):
         x = np.arange(len(tests)) + (j - 0.5) * 0.37
         v = [t[1 + j] for t in tests]
@@ -71,8 +73,12 @@ def traces():
              ("rs03", "lift_and_drop_kp25_m0.927", ["rs03_A0_load0.927_s0", "rs03_A5_load0.927_s0"],
               "RS03, 0.927 kg: lift, then release"),
              ("rs03", "sin_time_square_kp25_m2.29", ["rs03_A0_load2.29_s0", "rs03_A5_load2.29_s0"],
-              "RS03, 2.29 kg: fast chirp")]
-    fig, axes = plt.subplots(2, 2, figsize=(13.5, 8.2))
+              "RS03, 2.29 kg: fast chirp"),
+             ("el05", "lift_and_drop_kp25_m0.244", ["el05_A0_load0.244_s0", "el05_A7_load0.244_s0"],
+              "EL05, 0.244 kg: lift, then release"),
+             ("el05", "lift_and_drop_kp25_m0.584", ["el05_A0_load0.584_s0", "el05_A7_load0.584_s0"],
+              "EL05, 0.584 kg: lift, then release (ActuBench is worse here)")]
+    fig, axes = plt.subplots(3, 2, figsize=(13.5, 12))
     for ax, (motor, name, fits, title) in zip(axes.flat, cases):
         log, q, (base, ours) = simulate(motor, name, fits)
         if not log.te.all():
@@ -83,7 +89,7 @@ def traces():
         ax.set_title(f"{title}\nerror {err(base, q):.2f}° → {err(ours, q):.2f}°", fontsize=12)
         ax.set_xlim(0, log.t[-1])
         print(f"  {title}: {err(base, q):.2f} -> {err(ours, q):.2f}")
-    for ax in axes[1]: ax.set_xlabel("time, s")
+    for ax in axes[-1]: ax.set_xlabel("time, s")
     for ax in axes[:, 0]: ax.set_ylabel("arm angle, deg")
     hs = axes[0, 0].get_lines() + [plt.Rectangle((0, 0), 1, 1, color=SHADE)]
     fig.legend(hs, [l.get_label() for l in hs[:3]] + ["torque off"], loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.03))

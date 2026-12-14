@@ -50,7 +50,7 @@ the arm forward for the whole 6 seconds. Nothing is corrected along the way, so 
 wrong parameter shows.
 
 The score is the mean absolute angle error per recording, averaged over recordings. CMA-ES searches for
-the parameters that minimise it (5 for the baseline, 10 for RS03, 15 for RS06). All candidates and recordings are simulated together in NumPy, so a
+the parameters that minimise it (5 for the baseline, 10 for RS03, 15 for RS06, 8 for EL05). All candidates and recordings are simulated together in NumPy, so a
 fit takes about a minute on 14 cores. Several random seeds are run, because some fits settle in a worse solution.
 
 Besides the motor parameters, the fit includes a small encoder zero error for each time an arm was

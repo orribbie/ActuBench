@@ -122,6 +122,7 @@ free segment, otherwise "stuck"; the evaluator checks the model's outcome agains
 | A4L | per mounting | r per session free, but the `length_scale_mounts` (RS06, 2026-09-08) get a free tip-radius scale s and share the r of `a0_scale_session` (2026-09-24) | as A3 | 2 |
 | **A5** | per mounting | per session fixed | as A3, with `zoh`. **Released RS03 model** | 2 |
 | **A6** | per mounting | as A4L | as A3, with `zoh` and `off_scale`. **Released RS06 model** | 2 |
+| **A7** | per mounting | per session fixed | as A3, without the breakaway term. **Released EL05 model** | 2 |
 
 A0 is BAM's m1 (sliding plus viscous friction) with the torque scale applied to the whole PD output. It
 matches BAM's own simulator to rounding error (`tests/test_baseline.py`) and is the baseline in the README.
