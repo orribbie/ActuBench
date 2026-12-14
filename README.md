@@ -11,7 +11,7 @@ slip, drag harder under load, and don't deliver exactly the torque you ask for.
 
 ActuBench measures those effects and turns them into parameters you can put in a simulator. It
 covers the **Robstride RS03, RS06 and EL05** and includes the raw data, the fitting code and the fitted
-models.
+models. Models from this project run on a real bipedal robot.
 
 ![A released RS06 arm: measured, baseline and ActuBench](assets/free_swing.gif)
 
@@ -125,7 +125,7 @@ To model another motor, see [docs/adding-data.md](docs/adding-data.md).
 
 ## Limitations
 
-- **Not yet tested on a whole robot.** The models are validated on the bench only.
+- **The numbers here come from the bench.** Results from the robot aren't part of this repository.
 - **The held-out tests also guided the design.** I chose the final model variants by comparing them
   on the tests above, so expect somewhat larger errors on completely new data.
 - **On RS03 the gain is mostly in free swings.** While the motor is driving, RS03 is about as good as the
