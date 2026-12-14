@@ -9,7 +9,7 @@ box) or FIXED (at a value). Parameter names:
     per session r[<session>]        true torque per firmware torque unit (or 'r' when global)
     per mount   s[<mount>]          tip-radius scale (only mounts listed for the length variant)
 
-Physics (see MODEL.md) consumes these through ParamSpace.physical(), which expands a population
+Physics (see docs/model.md) consumes these through ParamSpace.physical(), which expands a population
 of named values into the per-(member, log) arrays the simulator needs.
 """
 
@@ -304,6 +304,17 @@ def derived(values: dict) -> dict:
     return out
 
 
+def delay_text(doc: dict) -> str:
+    """The command delay as far as the fit can know it. With held commands the simulator applies delay in
+    whole sub-steps, so every value inside a step gives the same motion."""
+    v, f = doc["values"]["delay"], doc["flags"]
+    if not f.get("zoh"):
+        return f"{v * 1000:.1f} ms"
+    h = doc.get("dt", 0.004) / f["substeps"] * 1000
+    k = int(np.ceil(v * 1000 / h - 1e-9))
+    return "0 ms" if k == 0 else f"under {h:g} ms" if k == 1 else f"{(k - 1) * h:g} to {k * h:g} ms"
+
+
 def save_params(path: str, space: ParamSpace, values: dict, extra: dict | None = None):
     doc = {
         "format": PARAMS_FORMAT,
@@ -312,6 +323,7 @@ def save_params(path: str, space: ParamSpace, values: dict, extra: dict | None =
         "variant_doc": VARIANT_DOC.get(space.variant, ""),
         "flags": space.flags,
         "tau_fw_max": space.tau_max,
+        "dt": space.cfg["dt"],
         "values": {d.name: float(values.get(d.name, d.value)) for d in space.defs},
         "derived": derived(values),
         "free": [d.name for d in space.free_defs],

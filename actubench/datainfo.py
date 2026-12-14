@@ -1,7 +1,7 @@
 """Print what the data layer sees for a motor: counts per session / mounting / configuration,
 torque scale per session, bifurcation and excluded logs. Use it after dropping new logs in.
 
-    python -m actubench.datainfo --motor rs06 [--list]
+    actubench info --motor rs06 [--list]
 """
 
 from __future__ import annotations

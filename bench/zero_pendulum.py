@@ -116,7 +116,7 @@ try:
         arm_term = a.arm_mass * 9.81 * a.length / 2          # uniform-rod approximation
         L_eff = (M - arm_term) / (a.mass * 9.81)
         print(f"     expected m g L = {a.mass*9.81*a.length:.4f} N.m at the tip hole; measured total {M:.4f} incl. arm term {arm_term:.4f}")
-        print(f"     -> weight's effective radius (use as --length in record/all_record): {L_eff*1000:.1f} mm")
+        print(f"     -> weight's effective radius (use as --length when recording): {L_eff*1000:.1f} mm")
     # decide bottom vs top: at the true bottom, tau_fb (motor torque holding the arm) opposes gravity:
     # motor torque = +M sin(th-b) means the motor pushes up when th>b -> bottom. If A<0 in that frame
     # the fitted phase already accounts for it, so test the sign of d(tau)/d(th) at th=b.

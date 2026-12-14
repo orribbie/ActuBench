@@ -15,6 +15,7 @@ TESTS = [
     ("test_stickslip.py", [], False),
     ("test_baseline.py", [], False),
     ("test_actuator.py", [], False),
+    ("test_toolkit.py", [], False),
     ("test_synthetic_recovery.py", ["--motor", "rs06"], True),
     ("test_synthetic_recovery.py", ["--motor", "rs03"], True),
 ]

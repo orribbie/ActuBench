@@ -1,6 +1,6 @@
 """Export a fitted actubench params file for simulation (MuJoCo / Isaac / custom).
 
-    python -m actubench.export --params out/rs03/rs03_A3_none_s0.json [--session 2026-09-08]
+    actubench export --params out/rs03/rs03_A3_none_s0.json [--session 2026-09-08]
                             [--out-dir out/export]
 
 Writes <out-dir>/<motor>_<variant>.json (machine-readable) and <motor>_<variant>_SIM.md (short
@@ -21,7 +21,7 @@ import json
 import os
 
 from .config import OUT_DIR
-from .model import PARAMS_FORMAT, load_params
+from .model import delay_text, PARAMS_FORMAT, load_params
 
 EXPORT_FORMAT = "actubench-export-v1"
 
@@ -62,6 +62,7 @@ def build_export(doc: dict, session: str | None = None) -> dict:
         "actuator": {
             "armature_kgm2": v["armature"],
             "command_delay_s": v["delay"],
+            "command_delay": delay_text(doc),
             "tau_fw_max_firmware_units": tau_fw,
             "torque_scale_session": sess,
             "torque_scale_r": r,
@@ -114,7 +115,7 @@ Source: `{src}`  ({variant_doc})
 | static breakaway Fs | {Fs:.4f} N.m | (no native equivalent) |
 | Stribeck vs / alpha | {vs} / {alpha} | - |
 | load gains k_g / k_r / k_m | {kg:.4f} / {kr:.5f} N.m/N / {km:.4f} | - |
-| command delay | {delay_ms:.2f} ms | action delay in the env |
+| command delay | {delay} | action delay in the env |
 | torque scale r (session {sess}) | {r:.4f} (K = {K:.4f}) | multiply kp AND kd by r |
 | firmware torque limit | {tau:.0f} firmware units = {tau_true:.1f} N.m true | `forcerange` |
 
@@ -123,8 +124,8 @@ Source: `{src}`  ({variant_doc})
 1. **Actuator.** The drive computes `u = kp (q_goal - q) - kd dq` in firmware torque units, clips it
    at +/-{tau:.0f} and produces a TRUE torque `r * u`. In MuJoCo use a position actuator (or a motor
    actuator with your own PD) with `kp_sim = r * kp`, `kv_sim = r * kd` and
-   `forcerange = +/-{tau_true:.1f}`. Scale kd as well as kp. The limit itself was never reached on
-   the bench, so treat it as an assumption and prefer the manufacturer's peak torque.
+   `forcerange = +/-{tau_true:.1f}`. Scale kd as well as kp. Unless your recordings reached the limit
+   (`actubench check` says so), it is an assumption: prefer the manufacturer's peak torque.
 2. **Inertia and friction.** Set `armature`, `damping = b` and `frictionloss = Fc` on the joint.
    MuJoCo's frictionloss is one constant (no separate breakaway), so it cannot reproduce stiction
    Fs > Fc or the load-dependent terms (`actubench.actuator` has the full model). If stick/slip
@@ -132,10 +133,10 @@ Source: `{src}`  ({variant_doc})
    JSON (`friction.budget`), evaluated each physics step, and set `frictionloss = 0`.
    A cheap compromise for the load terms: add `k_g * |typical gravity torque| + k_r * W` for the
    joint to `frictionloss`.
-3. **Delay.** Apply the goal {delay_ms:.2f} ms late (usually negligible at a 20-50 Hz policy).
-4. **Torque readings.** Do not use r to convert the torque the drive REPORTS. During fast motion
-   the reading misses most of the torque that accelerates the rotor. It is only usable when the
-   joint is nearly still, and its scale then differs from 1/r.
+3. **Delay.** Apply the goal late by this much ({delay}). It's usually negligible at a 20-50 Hz policy.
+4. **Torque readings.** Do not use r to convert the torque the drive REPORTS. On the Robstride drives
+   we measured, the reading missed most of the torque that accelerates the rotor during fast motion. It
+   was only usable when the joint was nearly still, and its scale then differed from 1/r.
 5. **Bench-only values** (`bench_only` in the JSON: per-mounting zero offsets delta, tip-radius
    scales s) describe the pendulum rig, not the actuator. Do not transfer them.
 """
@@ -158,7 +159,7 @@ def write_export(params_path: str, out_dir: str | None = None, session: str | No
         vs=f"{fr['stribeck_vs']:.3f} rad/s" if fr["stribeck_vs"] is not None else "-",
         alpha=f"{fr['stribeck_alpha']:.2f}" if fr["stribeck_alpha"] is not None else "-",
         kg=fr["k_gravity"], kr=fr["k_radial"], km=fr["k_motor"],
-        delay_ms=1000 * a["command_delay_s"], sess=a["torque_scale_session"],
+        delay=a["command_delay"], sess=a["torque_scale_session"],
         r=a["torque_scale_r"], K=a["K_equivalent"], tau=a["tau_fw_max_firmware_units"],
         tau_true=a["torque_scale_r"] * a["tau_fw_max_firmware_units"])
     mpath = os.path.join(out_dir, base + "_SIM.md")

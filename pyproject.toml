@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "actubench"
-version = "0.1.0"
-description = "Simulation-ready models of quasi-direct-drive robot motors, identified on a pendulum bench"
+version = "0.2.0"
+description = "Put your robot's motor on a pendulum bench and get a model of it you can simulate"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -17,8 +17,11 @@ dependencies = ["numpy>=1.24", "cmaes>=0.10"]
 plots = ["matplotlib>=3.7", "pillow"]
 bench = ["python-can>=4.2", "pyserial>=3.5", "pyyaml", "scipy", "matplotlib>=3.7"]
 
+[project.scripts]
+actubench = "actubench.cli:main"
+
 [project.urls]
 Repository = "https://github.com/orribbie/ActuBench"
 
 [tool.setuptools]
-packages = ["actubench"]
+packages = ["actubench", "actubench.drivers"]

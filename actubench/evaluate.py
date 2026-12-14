@@ -1,8 +1,8 @@
 """Evaluate a params file on the bench logs: per-log CSV + summary JSON (+ optional plots).
 
-    python -m actubench.evaluate --motor rs03 --params out/rs03/rs03_A3_none_s0.json
-    python -m actubench.evaluate --motor rs03 --params path/to/bam/m1.json
-    python -m actubench.evaluate --motor rs03 --params path/to/rs03kd_m1.json --as-A0
+    actubench evaluate --motor rs03 --params out/rs03/rs03_A3_none_s0.json
+    actubench evaluate --motor rs03 --params path/to/bam/m1.json
+    actubench evaluate --motor rs03 --params path/to/rs03kd_m1.json --as-A0
 
 A params file is either an actubench file (format actubench-params-v1, scored with the new simulator)
 or a BAM params file (keys 'model' + 'actuator', scored with the BAM-compat simulator). With

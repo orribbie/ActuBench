@@ -301,7 +301,7 @@ class Batch:
 
 
 def summarize_counts(logs: list[Log], deploy_kp: float = 100.0) -> dict:
-    """Counts per session and per mounting (used by tests and `python -m actubench.datainfo`)."""
+    """Counts per session and per mounting (used by tests and `actubench info`)."""
     from collections import Counter, defaultdict
     sess = Counter(l.session for l in logs)
     mounts = Counter(l.mount for l in logs)

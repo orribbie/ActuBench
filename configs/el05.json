@@ -1,6 +1,6 @@
 {
   "motor": "el05",
-  "comment": "Robstride EduLite 05 pendulum bench. Keys starting with 'comment' are ignored. See docs/adding-data.md.",
+  "comment": "Robstride EduLite 05 pendulum bench. Keys starting with 'comment' are ignored. See docs/your-actuator.md.",
   "data_dir": "data/el05",
   "dt": 0.004,
   "tau_fw_max": 6.0,

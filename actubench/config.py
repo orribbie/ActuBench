@@ -17,11 +17,26 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 PKG_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG_DIR = os.path.join(PKG_ROOT, "configs")
-OUT_DIR = os.path.join(PKG_ROOT, "out")
-CACHE_DIR = os.path.join(PKG_ROOT, "cache")
+
+
+def workspace(new=False) -> str:
+    """The folder that holds configs/, data/, models/ and out/. That's the current folder if it has a
+    configs/ folder, otherwise the cloned repository. With new=True, a folder outside the clone
+    becomes a workspace of its own."""
+    cwd = os.getcwd()
+    clone = os.path.isdir(os.path.join(PKG_ROOT, "configs"))
+    if os.path.isdir(os.path.join(cwd, "configs")) or not clone:
+        return cwd
+    inside = os.path.commonpath([os.path.realpath(cwd), os.path.realpath(PKG_ROOT)]) == os.path.realpath(PKG_ROOT)
+    return cwd if new and not inside else PKG_ROOT
+
+
+WORKSPACE = workspace()
+CONFIG_DIR = os.path.join(WORKSPACE, "configs")
+OUT_DIR = os.path.join(WORKSPACE, "out")
 
 # Defaults used when a key is missing from the config file.
 DEFAULTS = {
@@ -113,6 +128,8 @@ def load_config(motor_or_path: str) -> Config:
     path = motor_or_path
     if not path.endswith(".json"):
         path = os.path.join(CONFIG_DIR, f"{motor_or_path}.json")
+    if not os.path.exists(path):
+        raise SystemExit(f"no config for '{motor_or_path}' ({path}). Create one with: actubench new {motor_or_path}")
     with open(path) as f:
         raw = json.load(f)
     cfg = Config(DEFAULTS)
@@ -121,6 +138,23 @@ def load_config(motor_or_path: str) -> Config:
     for key in ("motor", "data_dir", "tau_fw_max"):
         if key not in cfg:
             raise KeyError(f"{path}: missing required key '{key}'")
-    if not os.path.isabs(cfg["data_dir"]):              # relative paths are relative to the repo
-        cfg["data_dir"] = os.path.join(PKG_ROOT, cfg["data_dir"])
+    if "a0_scale_session" not in cfg:                   # the baseline uses the latest measured scale
+        known = sorted(s for s in cfg["sessions"] if cfg.session_r(s) is not None)
+        cfg["a0_scale_session"] = known[-1] if known else None
+    if not os.path.isabs(cfg["data_dir"]):              # relative to the folder that holds configs/
+        cfg["data_dir"] = os.path.join(os.path.dirname(os.path.dirname(cfg["config_path"])), cfg["data_dir"])
     return cfg
+
+
+def dump_config(raw: dict, path: str):
+    text = re.sub(r"\[\s+([-+.\de]+),\s+([-+.\de]+)\s+\]", r"[\1, \2]", json.dumps(raw, indent=2))
+    with open(path, "w") as f:
+        f.write(text + "\n")
+
+
+def update_config_file(path: str, edit):
+    """Apply edit(raw dict) to a config file, keeping its comments."""
+    with open(path) as f:
+        raw = json.load(f)
+    edit(raw)
+    dump_config(raw, path)

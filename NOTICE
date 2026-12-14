@@ -8,6 +8,5 @@ licensed under the Apache License, Version 2.0:
   actubench/compat.py      ported from bam/simulate.py and bam/model.py, modified
   actubench/sim.py         stick/slip integration step follows bam/simulate.py, extended
   actubench/data.py        resampling follows bam/process.py
-  bench/trajectory.py      copied from bam/trajectory.py
-  bench/record.py          structured after BAM's recording scripts, modified
-  bench/all_record.py      structured after BAM's recording scripts, modified
+  actubench/motions.py     the four motions are from bam/trajectory.py
+  actubench/record.py      structured after BAM's recording scripts, rewritten

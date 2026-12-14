@@ -1,7 +1,7 @@
 """Fit a model variant with real CMA-ES (cmaes.CMA ask/tell, whole population evaluated in one
 batched call).
 
-    python -m actubench.fit --motor rs03 --variant A3 [--holdout config:0.927@0.1] [--gens 300]
+    actubench fit --motor rs03 --variant A3 [--holdout config:0.927@0.1] [--gens 300]
                          [--popsize 20] [--sigma 0.2] [--seed 0] [--workers 12] [--eval]
 
 Objective: mean over the TRAIN logs of the per-log position MAE in degrees over the whole log
@@ -27,7 +27,7 @@ import numpy as np
 from cmaes import CMA
 
 from .config import OUT_DIR, load_config
-from .data import load_logs, split_logs
+from .data import load_logs, parse_holdout, split_logs
 from .model import VARIANTS, ParamSpace, load_params, save_params
 from .objective import Evaluator, default_workers
 
@@ -47,7 +47,10 @@ def holdout_tag(spec: str) -> str:
 def run_cma(evaluator: Evaluator, x0: np.ndarray, *, sigma: float, popsize: int, seed: int,
             gens: int, patience: int, tol: float, ckpt_path: str | None = None,
             ckpt_every: int = 10, resume: bool = False, log_every: int = 1, label: str = ""):
-    """CMA-ES over [0,1]^D. Returns (best_x, best_f, history, stop_reason)."""
+    """CMA-ES over [0,1]^D. Returns (best_x, best_f, history, stop_reason, seconds).
+
+    `patience` counts generations since the search itself last improved. The starting point doesn't count:
+    a lucky guess can beat the first hundred generations of a wide search that is still converging."""
     D = len(x0)
     state = None
     if resume and ckpt_path and os.path.exists(ckpt_path):
@@ -58,7 +61,7 @@ def run_cma(evaluator: Evaluator, x0: np.ndarray, *, sigma: float, popsize: int,
         opt = CMA(mean=np.clip(x0, 0, 1), sigma=sigma, bounds=np.tile([0.0, 1.0], (D, 1)),
                   seed=seed, population_size=popsize)
         state = dict(opt=opt, gen=0, best_x=np.clip(x0, 0, 1), best_f=np.inf, history=[],
-                     last_improve=0, t_used=0.0)
+                     last_improve=0, search_best=np.inf, t_used=0.0)
         f0 = float(evaluator.objective_unit(state["best_x"][None, :])[0])
         state["best_f"] = f0
         print(f"[fit]{label} D={D} P={opt.population_size} initial objective {f0:.4f} deg")
@@ -73,8 +76,9 @@ def run_cma(evaluator: Evaluator, x0: np.ndarray, *, sigma: float, popsize: int,
         state["gen"] += 1
         g = state["gen"]
         i = int(np.argmin(f))
-        if f[i] < state["best_f"] - tol:
+        if f[i] < state["search_best"] - tol:
             state["last_improve"] = g
+        state["search_best"] = min(state["search_best"], float(f[i]))
         if f[i] < state["best_f"]:
             state["best_f"] = float(f[i])
             state["best_x"] = xs[i].copy()
@@ -115,11 +119,12 @@ def calibrate_nuisance(space_all: ParamSpace, values: dict, names: list, logs, d
         if space.D == 0:
             return {}
         if space.D == 1:
-            from scipy.optimize import minimize_scalar
-            res = minimize_scalar(lambda x: float(ev.objective_unit(np.array([[x]]))[0]),
-                                  bounds=(0.0, 1.0), method="bounded",
-                                  options={"xatol": 1e-5})
-            best = np.array([res.x])
+            lo, hi = 0.0, 1.0                              # one parameter: narrow a grid
+            for _ in range(6):
+                g = np.linspace(lo, hi, 25)
+                i = int(np.argmin(ev.objective_unit(g[:, None])))
+                lo, hi = g[max(i - 1, 0)], g[min(i + 1, 24)]
+            best = np.array([g[i]])
         else:
             best, _, _, _, _ = run_cma(ev, space.x0_unit(), sigma=0.2, popsize=12, seed=seed,
                                        gens=60, patience=15, tol=1e-4, log_every=0,
@@ -137,6 +142,8 @@ def main(argv=None):
     ap.add_argument("--holdout", default=None,
                     help="none | config:M@L[@S],... | length:L | kp:K | session:S | mount:ID "
                          "(default: config 'default_holdout')")
+    ap.add_argument("--never-use", default=None, metavar="SPEC",
+                    help="recordings to drop completely, neither fitted nor scored (same form as --holdout)")
     ap.add_argument("--include-bifurcation", action="store_true",
                     help="put the bifurcation (stuck/fell) logs into the MAE objective")
     ap.add_argument("--w-free", type=float, default=1.0, help="weight of free-swing frames")
@@ -164,6 +171,9 @@ def main(argv=None):
     cfg = load_config(a.motor)
     holdout = a.holdout if a.holdout is not None else cfg["default_holdout"]
     logs = load_logs(cfg)
+    if a.never_use:
+        hidden = parse_holdout(a.never_use)
+        logs = [l for l in logs if not hidden(l)]
     train, test, bif, excl = split_logs(logs, holdout, a.include_bifurcation)
     print(f"[fit] {cfg.motor} {a.variant}: {len(logs)} logs -> train {len(train)}, test {len(test)}, "
           f"bifurcation (scored separately) {len(bif)}, excluded {len(excl)}; holdout '{holdout}'")

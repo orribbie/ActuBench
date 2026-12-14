@@ -1,6 +1,6 @@
 {
   "motor": "rs06",
-  "comment": "Robstride RS06 pendulum bench. Keys starting with 'comment' are ignored. See docs/adding-data.md.",
+  "comment": "Robstride RS06 pendulum bench. Keys starting with 'comment' are ignored. See docs/your-actuator.md.",
   "data_dir": "data/rs06",
   "dt": 0.004,
   "tau_fw_max": 36.0,

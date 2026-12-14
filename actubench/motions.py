@@ -6,7 +6,8 @@
 
 #     http://www.apache.org/licenses/LICENSE-2.0
 #
-# Copied unmodified (apart from this notice) from BAM, https://github.com/Rhoban/bam
+# From BAM, https://github.com/Rhoban/bam. Modified for ActuBench: kept the four identification
+# motions, dropped the others, added SlowSweep, MOTIONS and MAX_SPEED.
 
 import numpy as np
 
@@ -106,34 +107,6 @@ class UpAndDown(Trajectory):
         ]
         return cubic_interpolate(keyframes, t), True
 
-class HalfSine(Trajectory):
-    """Slow half-sine path 0 → π/2.
-    """
-
-    duration = 6.0
-
-    def __call__(self, t: float) -> tuple[float, bool]:
-        return np.sin(t/2) * np.pi/2, True
-    
-class Steps(Trajectory):
-    """Steps
-    """
-
-    duration = 6.0
-
-    def __call__(self, t: float) -> tuple[float, bool]:
-        stages = [
-            [0, 0],
-            [1, 0.75],
-            [2.5, 1.55],
-            [4, 0.75],
-            [5, 0],
-            [6, 0]
-        ]
-        for i in range(len(stages) - 1):
-            if stages[i][0] <= t <= stages[i + 1][0]:
-                return stages[i][1], True
-
 class SinSin(Trajectory):
     """Multi-frequency trajectory: :math:`\\sin(t)\\cdot\\pi/2 + \\sin(5t)\\cdot 0.5\\cdot\\sin(2t)`.
 
@@ -147,45 +120,31 @@ class SinSin(Trajectory):
         return angle, True
 
 
-class Nothing(Trajectory):
-    """Zero torque for the full duration (pure gravity response).
+class SlowSweep(Trajectory):
+    """Constant-speed sweep through the bottom and back, for measuring the torque scale.
 
-    Useful to isolate backdrivability and measure passive dynamics.
+    Friction opposes the motion both ways, so averaging the two directions cancels it and leaves
+    gravity. The sweep is relative to `center`, the angle where the arm hangs.
     """
 
-    duration = 6.0
+    def __init__(self, span: float = 1.2, speed: float = 0.3, cycles: int = 2, center: float = 0.0):
+        self.span, self.speed, self.cycles, self.center = span, speed, cycles, center
+        self.duration = 4.0 * cycles * span / speed
 
     def __call__(self, t: float) -> tuple[float, bool]:
-        return 0.0, False
+        x = (t * self.speed / self.span) % 4.0               # 0..4 over one cycle
+        y = x if x < 1 else (2 - x if x < 3 else x - 4)
+        return self.center + self.span * y, True
 
 
-#: Registry of all built-in trajectories, keyed by name.
-#: Pass one of these names to the ``--trajectory`` argument of the recording scripts.
-trajectories: dict[str, Trajectory] = {
-    "lift_and_drop": LiftAndDrop(),
-    "sin_time_square": SinusTimeSquare(),
+#: The four identification motions, 6 s each.
+MOTIONS: dict[str, Trajectory] = {
     "up_and_down": UpAndDown(),
     "sin_sin": SinSin(),
-    "half_sine": HalfSine(),
-    "steps": Steps(),
-    "nothing": Nothing(),
+    "lift_and_drop": LiftAndDrop(),
+    "sin_time_square": SinusTimeSquare(),
 }
 
-if __name__ == "__main__":
-    import matplotlib.pyplot as plt
-
-    trajectory = LiftAndDrop()
-
-    ts = np.linspace(0.0, 5.0, 1000)
-    xs = [trajectory(t)[0] for t in ts]
-    en = [trajectory(t)[1] for t in ts]
-
-    plt.plot(ts, xs, label="Angle")
-    plt.fill_between(
-        ts, min(xs), max(xs), en, alpha=0.2, color="green", label="Torque enable"
-    )
-    plt.xlabel("Time (s)")
-    plt.ylabel("Angle (rad)")
-    plt.legend()
-    plt.grid()
-    plt.show()
+#: Abort speeds [rad/s], set above what each motion asks for (about 1.2, 5, 10 and 12).
+MAX_SPEED = {"up_and_down": 6.0, "sin_sin": 12.0, "lift_and_drop": 15.0, "sin_time_square": 25.0,
+             "slow_sweep": 4.0}
